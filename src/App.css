@@ -1,0 +1,9 @@
+.rendered-html ul {
+    list-style-type: disc;
+    padding-left: 1.5rem;
+}
+
+.rendered-html ol {
+    list-style-type: decimal;
+    padding-left: 1.5rem;
+}

@@ -1,16 +1,16 @@
-export interface Feature {
+export interface FeatureData {
     title: string;
     desc: string;
     icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
 }
 
-export interface Step {
+export interface StepData {
     num: string;
     desc: string;
     img: string;
 }
 
-export interface FAQ {
+export interface FAQData {
     q: string;
     a: string;
 }

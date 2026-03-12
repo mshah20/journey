@@ -1,7 +1,7 @@
-import LandingNavBar from "../components/LandingNavBar.tsx";
-import Feature from "../components/Feature";
-import Step from "../components/Step";
-import Question from "../components/Question";
+import LandingNavBar from "../components/LandingPage/LandingNavBar.tsx";
+import Feature from "../components/LandingPage/Feature.tsx";
+import Step from "../components/LandingPage/Step.tsx";
+import Question from "../components/LandingPage/Question.tsx";
 
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 
