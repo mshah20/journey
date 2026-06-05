@@ -20,7 +20,7 @@ const LandingPage = () => {
         <>
             <LandingNavBar />
             
-            <section className="flex flex-col items-center text-center min-h-screen">
+            <section className="relative flex flex-col items-center text-center min-h-screen pb-24">
                 <div className="mt-[25vh]">
                     <h1 className="text-8xl font-bold">
                         The 
@@ -52,7 +52,7 @@ const LandingPage = () => {
                     </div>                    
                 </div>      
 
-                <div className="flex items-center justify-center mt-50">
+                <div className="absolute flex items-center justify-center mt-12 bottom-3">
                     <a href="#features">
                         <ChevronDownIcon className="h-6 animate-bounce cursor-pointer" />
                     </a>

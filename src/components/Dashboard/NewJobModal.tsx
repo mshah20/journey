@@ -1,5 +1,5 @@
 import { XMarkIcon, InformationCircleIcon } from "@heroicons/react/24/outline";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { inputs } from "../../data/Dashboard";
 import ModalInput from "./ModalInput";
 import axios from "axios";
@@ -85,10 +85,22 @@ const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
         // setTimeout(() => setImportState("idle"), 1500); // optional reset
     };
 
+    useEffect(() => {
+        const handleEscKey = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setIsOpen(false)
+            }
+        }
+
+        window.addEventListener("keydown", handleEscKey)
+
+        return () => window.removeEventListener("keydown", handleEscKey)
+    }, [])
+
     if (!isOpen) return null
 
     return (
-        <div className="absolute inset-0 top-0 left-0 z-20 bg-black/50
+        <div className="absolute inset-0 top-0 left-0 z-20 bg-black/50 backdrop-blur-xs
             min-w-[800px] flex items-center justify-center"
             onClick={handleMinimizeModal}    
         >
@@ -208,7 +220,7 @@ const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
                             ${status === "rejected" ? "bg-gray-400 text-gray-800 shadow-lg shadow-gray-400/50 duration-300" : ""}`}
                             onClick={() => setStatus("rejected")}
                         >
-                            Not Accepted
+                            Rejected
                         </button>
                         {/* <button className="border border-blue-400 col-span-1 w-full text-center py-2 rounded-md" */}
                         <button className={`col-span-1 w-full border border-blue-400 text-center py-2 rounded-md hover:cursor-pointer
