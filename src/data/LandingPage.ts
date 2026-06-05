@@ -1,4 +1,4 @@
-import type { Feature, Step, FAQ } from '../types/LandingPage';
+import type { FeatureData, StepData, FAQData } from '../types/LandingPage';
 
 import { CheckCircleIcon, 
     RocketLaunchIcon, 
@@ -12,7 +12,7 @@ import saveImg from "../media/save.png";
 
 
 
-export const features: Feature[] = [{
+export const features: FeatureData[] = [{
     "title": "Quick and Easy",
     "desc": "Just input the job link from a compatible job board and watch all the information fill in seamlessly.",
     "icon": CheckCircleIcon
@@ -30,7 +30,7 @@ export const features: Feature[] = [{
     "icon": ChartBarSquareIcon
 }]
 
-export const steps: Step[] = [{
+export const steps: StepData[] = [{
     "num": "1",
     "desc": "Copy the link of the job posting you want to save.",
     "img": copyImg
@@ -44,7 +44,7 @@ export const steps: Step[] = [{
     "img": saveImg
 }]
 
-export const faq: FAQ[] = [{
+export const faq: FAQData[] = [{
     "q": "Why use Journey?",
     "a": "The most popular reasons to use Journey include: \n \u00A0\u00A0\u00A0\u00A0•\u00A0Viewing job postings after they've been deleted. \n \u00A0\u00A0\u00A0\u00A0•\u00A0Seeing how many applications you've submitted a certain day. \n \u00A0\u00A0\u00A0\u00A0•\u00A0Saving your favorite companies' job boards."
 }, {

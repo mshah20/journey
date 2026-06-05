@@ -1,7 +1,7 @@
-import LandingNavBar from "../components/LandingNavBar.tsx";
-import Feature from "../components/Feature";
-import Step from "../components/Step";
-import Question from "../components/Question";
+import LandingNavBar from "../components/LandingPage/LandingNavBar.tsx";
+import Feature from "../components/LandingPage/Feature.tsx";
+import Step from "../components/LandingPage/Step.tsx";
+import Question from "../components/LandingPage/Question.tsx";
 
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 
@@ -20,7 +20,7 @@ const LandingPage = () => {
         <>
             <LandingNavBar />
             
-            <section className="flex flex-col items-center text-center min-h-screen">
+            <section className="relative flex flex-col items-center text-center min-h-screen pb-24">
                 <div className="mt-[25vh]">
                     <h1 className="text-8xl font-bold">
                         The 
@@ -52,7 +52,7 @@ const LandingPage = () => {
                     </div>                    
                 </div>      
 
-                <div className="flex items-center justify-center mt-50">
+                <div className="absolute flex items-center justify-center mt-12 bottom-3">
                     <a href="#features">
                         <ChevronDownIcon className="h-6 animate-bounce cursor-pointer" />
                     </a>
