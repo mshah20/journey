@@ -23,6 +23,12 @@ const NavBar = () => {
         navigate(navLink)
     }
 
+    const handleLogOut = () => {
+        localStorage.removeItem("idToken");
+        localStorage.removeItem("uid");
+        navigate('/');
+    }
+
     return (
         <div className="backdrop-blur-md fixed top-0 left-0 h-16 px-2 md:px-16 w-full flex items-center justify-between z-10">
             <a href="#" className="hidden md:block">Journey</a>
@@ -38,7 +44,7 @@ const NavBar = () => {
                 ))}
 
                 <button className="cursor-pointer hover:text-lime-300 duration-300"
-                    onClick={() => navigate('/')}
+                    onClick={handleLogOut}
                 >
                     Log Out
                 </button>
