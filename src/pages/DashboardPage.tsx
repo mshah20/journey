@@ -3,11 +3,17 @@ import { PlusIcon } from "@heroicons/react/24/outline";
 import NewJobModal from "../components/Dashboard/NewJobModal";
 import { useState, useEffect } from 'react'
 import JobCard from "../components/Dashboard/JobCard";
+import { useNavigate } from "react-router";
 import axios from "axios";
 
 const DashboardPage = () => {
+    const navigate = useNavigate();
     const [newModalIsOpen, setNewModalIsOpen] = useState<boolean>(false)
     const [applications, setApplications] = useState<any>([])
+    const idToken = localStorage.getItem("idToken");
+    // const uid = localStorage.getItem("uid");
+
+    
 
     const fetchApplications = async () => {
         try {
@@ -27,7 +33,11 @@ const DashboardPage = () => {
         }        
         
         loadApps()
-    }, [])
+
+        if (!idToken) {
+            navigate('/login');
+        }
+    }, [idToken])
 
     return (
         <>
@@ -70,26 +80,6 @@ const DashboardPage = () => {
                             key={index}
                         />
                     ))}
-                    {/* <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard />
-                    <JobCard /> */}
                 </div>
                 
             </div>
