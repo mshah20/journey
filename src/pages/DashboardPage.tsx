@@ -12,31 +12,40 @@ const DashboardPage = () => {
     const [applications, setApplications] = useState<any>([])
     const idToken = localStorage.getItem("idToken");
     // const uid = localStorage.getItem("uid");
-
+    // const idToken = await auth.currentUser.getIdToken(true);
     
 
     const fetchApplications = async () => {
         try {
-            const { data } = await axios.get("http://localhost:3000/applications")
-            return data
-        } catch (error) {
+            const { data } = await axios.get("http://localhost:3000/jobs", {
+                headers: {
+                    Authorization: `Bearer ${idToken}`
+                }
+            });
+
+            return data.jobs
+        } catch (error: any) {
+            // console.log("FE ERROR =", error)
             console.error(error);
-            // throw error
+            
+            if (error.status == 401) {
+                navigate('/login')
+            }
         } 
     }
 
-    useEffect(() => {
-        const loadApps = async () => {
-            const apps = await fetchApplications()
-            console.log(apps)
-            setApplications(apps)
-        }        
-        
-        loadApps()
+    const loadApps = async () => {
+        const apps = await fetchApplications()
+        console.log("fe: apps =", apps)
+        setApplications(apps)
+    }   
 
+    useEffect(() => {  
         if (!idToken) {
             navigate('/login');
         }
+
+        loadApps()
     }, [idToken])
 
     return (
@@ -55,7 +64,11 @@ const DashboardPage = () => {
                         <span className="leading-none">Job</span>
                     </button>
 
-                    <NewJobModal isOpen={newModalIsOpen} setIsOpen={setNewModalIsOpen} />
+                    <NewJobModal 
+                        isOpen={newModalIsOpen} 
+                        setIsOpen={setNewModalIsOpen} 
+                        onJobAdded={loadApps}
+                    />
                 </div>
                 
                 <div className="grid grid-cols-12 px-3 py-1 text-gray-900 bg-gray-300">
@@ -69,15 +82,17 @@ const DashboardPage = () => {
                 <div className="divide-y divide-gray-400/50">
                     {applications?.map((app: any, index: number) => (
                         <JobCard 
+                            id={app.id}
                             board={app.board}
                             url={app.url}
                             title={app.title}
                             company={app.company}
                             companyURL={app.companyURL}
-                            desc={app.desc}
+                            desc={app.description}
                             date={app.date}
                             status={app.status}
                             key={index}
+                            onJobChanged={loadApps}
                         />
                     ))}
                 </div>

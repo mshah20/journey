@@ -15,10 +15,10 @@ const LoginPage = () => {
         });
 
         if (res.status == 200) {
-            const { idToken, uid } = res.data;
+            const { idToken } = res.data;
 
             localStorage.setItem("idToken", idToken);
-            localStorage.setItem("uid", uid);
+            // localStorage.setItem("uid", uid);
 
             navigate("/dashboard");
         } else {

@@ -2,12 +2,14 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 import { useState, useEffect } from "react";
 import { inputs } from "../../data/Dashboard";
 import ModalInput from "./ModalInput";
+import axios from "axios";
 // import DOMPurify from "dompurify";
 
 type Props = {
     isOpen: boolean;
     setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    board: string;
+    id: string;
+    jobBoard: string;
     jobUrl: string;
     jobTitle: string;
     jobCompany: string;
@@ -15,24 +17,18 @@ type Props = {
     jobDesc: string;
     jobDate: string;
     jobStatus: string;
+    onJobChanged: Function;
 }
 
-// const formatDateYearMonthDay = (date: Date): string => {
-//     const year = date.getFullYear();
-//     const month = String(date.getMonth() + 1).padStart(2, "0");
-//     const day = String(date.getDate()).padStart(2, "0");
-  
-//     return `${year}-${month}-${day}`;
-// }
-
-const JobModal = ({ isOpen, setIsOpen, jobUrl, jobTitle, jobCompany, jobCompanyURL, jobDesc, jobDate, jobStatus }: Props) => {
+const JobModal = ({ isOpen, setIsOpen, id, jobBoard, jobUrl, jobTitle, jobCompany, jobCompanyURL, jobDesc, jobDate, jobStatus, onJobChanged }: Props) => {
+    const idToken = localStorage.getItem("idToken");
+    
+    const [board, setBoard] = useState<string>(jobBoard)
     const [url, setUrl] = useState<string>(jobUrl)
-
     const [title, setTitle] = useState<string>(jobTitle)
     const [company, setCompany] = useState<string>(jobCompany)
     const [companyURL, setCompanyURL] = useState<string>(jobCompanyURL)
     const [description, setDescription] = useState<string>(jobDesc)
-    // const [date, setDate] = useState<string>( formatDateYearMonthDay(new Date(jobDate)) );
     const [date, setDate] = useState<string>( jobDate );
 
     const [status, setStatus] = useState<string>(jobStatus)
@@ -62,6 +58,7 @@ const JobModal = ({ isOpen, setIsOpen, jobUrl, jobTitle, jobCompany, jobCompanyU
 
     const handleCloseModal = () => {
         setIsOpen(false)
+        setBoard(jobBoard)
         setUrl(jobUrl)
         setTitle(jobTitle)
         setCompany(jobCompany)
@@ -69,6 +66,50 @@ const JobModal = ({ isOpen, setIsOpen, jobUrl, jobTitle, jobCompany, jobCompanyU
         setDescription(jobDesc)
         setDate(jobDate)
         setStatus(jobStatus)
+    }
+
+    const handleDeleteJob = async (jobId: string) => {
+        const res = await axios.delete(`http://localhost:3000/jobs/${jobId}`, {
+            headers: {
+                Authorization: `Bearer ${idToken}`
+            }
+        })
+
+        if (res.status == 200) {
+            console.log('Deleted job successfully.')
+            handleCloseModal()
+            onJobChanged()
+        } else {
+            console.error(res.data.message)
+        }
+    }
+
+    const handleUpdateJob = async (jobId: string) => {
+        const res = await axios.put(`http://localhost:3000/jobs/${jobId}`,
+            {
+                board,
+                url,
+                title,
+                company,
+                companyURL,
+                description,
+                date,
+                status,                                
+            },
+            {
+                headers: {
+                    Authorization: `Bearer ${idToken}`
+                }
+            }
+        )
+
+        if (res.status == 200) {
+            console.log('Updated job successfully.')
+            handleCloseModal()
+            onJobChanged()
+        } else {
+            console.error(res.data.message)
+        }
     }
 
     useEffect(() => {
@@ -110,6 +151,8 @@ const JobModal = ({ isOpen, setIsOpen, jobUrl, jobTitle, jobCompany, jobCompanyU
                     </label>
                     <select id="job-boards"
                         className="col-span-6 border border-white/50 p-2 rounded-md"
+                        value={board}
+                        onChange={(e) => setBoard(e.target.value)}
                     >
                         <option value="linkedin">LinkedIn</option>
                     </select>
@@ -188,9 +231,18 @@ const JobModal = ({ isOpen, setIsOpen, jobUrl, jobTitle, jobCompany, jobCompanyU
                     >
                         Cancel
                     </button>
+                    <button className="px-6 py-2 rounded-md text-red-300 border border-red-300
+                        hover:bg-red-300 hover:text-gray-800 hover:shadow-lg hover:shadow-red-300/50 hover:cursor-pointer
+                        duration-300"
+                        onClick={() => handleDeleteJob(id)}    
+                    >
+                        Delete
+                    </button>
                     <button className="px-6 py-2 rounded-md text-lime-300 border border-lime-300
                         hover:bg-lime-300 hover:text-gray-800 hover:shadow-lg hover:shadow-lime-300/50 hover:cursor-pointer
-                        duration-300">
+                        duration-300"
+                        onClick={() => handleUpdateJob(id)}
+                        >
                         Update
                     </button>
                 </div>
