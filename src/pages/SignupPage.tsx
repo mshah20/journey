@@ -17,7 +17,7 @@ const SignupPage = () => {
         });
 
         if (res.status == 200) {
-            navigate('/dashboard')
+            navigate('/login')
         } else {
             console.error(res.data.message)
         }

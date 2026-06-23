@@ -2,6 +2,7 @@ import { useState } from 'react'
 import JobModal from './JobModal';
 
 type Props = {
+    id: string;
     board: string;
     url: string;
     title: string;
@@ -10,6 +11,7 @@ type Props = {
     desc: string;
     date: string;
     status: string;
+    onJobChanged: Function;
 }
 
 const JobCard = (props: Props) => {
@@ -22,9 +24,19 @@ const JobCard = (props: Props) => {
         "accepted": "bg-green-400",
     }
 
-    const formatDateMonthDay = (date: string) => {
-        const [_, month, day] = date.split("-")
-        return `${month}/${day}`
+    const timeAgo = (fromDate: string) => {
+        const from = new Date(fromDate);
+        const to = new Date();                   
+
+        const msPerDay = 1000 * 60 * 60 * 24;
+        const days = Math.floor((to.getTime() - from.getTime()) / msPerDay);
+
+        if (days < 30) {
+            return `${days}d`;
+        }
+
+        const months = Math.floor(days / 30);
+        return `${months}m`;
     }
 
     return (
@@ -32,18 +44,20 @@ const JobCard = (props: Props) => {
             <JobModal 
                 isOpen={jobModalIsOpen} 
                 setIsOpen={setJobModalIsOpen} 
+                id={props.id}
+                jobBoard={props.board}
                 jobUrl={props.url}
-                board={props.board}
                 jobTitle={props.title}
                 jobCompany={props.company}
                 jobCompanyURL={props.companyURL}
                 jobDesc={props.desc}
                 jobDate={props.date}
                 jobStatus={props.status}
+                onJobChanged={props.onJobChanged}
             />
 
             <div className="grid grid-cols-12 p-3 items-center cursor-pointer hover:bg-black/30"
-                onClick={() => {console.log(props.url); setJobModalIsOpen(true)}}
+                onClick={() => {setJobModalIsOpen(true)}}
             >                            
                 <p className="col-span-6 pr-3 truncate"
                     title={props.title}
@@ -74,7 +88,7 @@ const JobCard = (props: Props) => {
                     </svg>
                 </div>
                 
-                <div className="cols-span-1 justify-self-end" title={props.date}>{formatDateMonthDay(props.date)}</div>
+                <div className="cols-span-1 justify-self-end" title={props.date}>{timeAgo(props.date)}</div>
 
                 <div title={props.status.charAt(0).toUpperCase() + props.status.slice(1)}
                     className={`cols-span-1 justify-self-end w-3 h-3 rounded-full ${statusColors[props.status]}`} 

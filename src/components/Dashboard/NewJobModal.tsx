@@ -5,16 +5,22 @@ import ModalInput from "./ModalInput";
 import axios from "axios";
 import DOMPurify from "dompurify";
 
-type ImportState = "idle" | "loading" | "success";
+type ImportState = "idle" | "loading" | "success" | "failed";
 
 type Props = {
     isOpen: boolean;
     setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
+    onJobAdded: Function;
 }
 
-const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
+const NewJobModal = ({ isOpen, setIsOpen, onJobAdded }: Props) => {
+    const idToken = localStorage.getItem("idToken");
+
+    const [jobBoard, setJobBoard] = useState<string>("linkedin")
     const [jobURL, setJobURL] = useState<string>("")
     const [importState, setImportState] = useState<ImportState>("idle");
+    const [showImportError, setShowImportError] = useState<boolean>(false);
+    const [importErrorMsg, setImportErrorMsg] = useState<string>("")
 
     const [title, setTitle] = useState<string>("")
     const [company, setCompany] = useState<string>("")
@@ -62,9 +68,11 @@ const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
     const fetchJobDetails = async (link: string) => {
         try {
             const { data } = await axios.get(`http://localhost:3000/import?url=${link}`)
+            console.log("FE DATA =", data)
             return data
-        } catch (error) {
+        } catch (error: any) {
             console.error(error);
+            setImportErrorMsg(error.response.data.message)
             // throw error
         }    
     }
@@ -73,17 +81,60 @@ const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
         setImportState("loading");
 
         const res = await fetchJobDetails(link)
-        setJobURL(res.jobURL)
-        setTitle(res.jobTitle)
-        setCompany(res.companyName)
-        setCompanyURL(res.companyURL)
-        setDescription(DOMPurify.sanitize(res.description))
 
-        setImportState("success")
+        if (res != undefined) {
+            setJobURL(res.jobURL)
+            setTitle(res.jobTitle)
+            setCompany(res.companyName)
+            setCompanyURL(res.companyURL)
+            setDescription(DOMPurify.sanitize(res.description))
+    
+            setImportState("success")
+            setShowImportError(false)
+        } else {
+            setImportState("failed")
+            setShowImportError(true)
+        }
+        
 
         // setTimeout(() => setImportState("success"), 1500);
         // setTimeout(() => setImportState("idle"), 1500); // optional reset
-    };
+    }
+
+    const handleSaveJob = async () => {
+        const form = {
+            jobBoard,     
+            jobURL,
+            title,
+            company,
+            companyURL,
+            description,
+            date,
+            status
+        }
+
+        // console.log(form)
+
+        const res = await axios.post(
+            "http://localhost:3000/jobs", 
+            form,
+            {
+                headers: {
+                    Authorization: `Bearer ${idToken}`
+                }
+            }
+        )
+
+        if (res.status == 200) {
+            // refresh job list?
+            console.log('Added job successfully.')
+            handleCloseModal()
+            onJobAdded()
+        } else {
+            console.error(res.data.message)
+        }
+
+    }
 
     useEffect(() => {
         const handleEscKey = (event: KeyboardEvent) => {
@@ -131,6 +182,8 @@ const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
                     </label>
                     <select id="job-boards"
                         className="col-span-6 border border-white/50 p-2 rounded-md"
+                        value={jobBoard}
+                        onChange={(e) => setJobBoard(e.target.value)}
                     >
                         <option value="linkedin">LinkedIn</option>
                     </select>
@@ -187,6 +240,15 @@ const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
                         Import
                     </button>
                 </div>
+
+                {showImportError && (
+                    <div className="mt-4 grid grid-cols-7 items-center gap-3">
+                        <div className="col-spans-1 "></div>
+                        <p className="col-span-6 bg-red-400/50 border text-red-100 border-none p-2 rounded-md">
+                        {importErrorMsg} 
+                        </p>
+                    </div>
+                )}
 
                 <h1 className="mt-18 text-3xl font-bold">
                     Job Posting
@@ -249,7 +311,9 @@ const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
                     </button>
                     <button className="px-6 py-2 rounded-md text-lime-300 border border-lime-300
                         hover:bg-lime-300 hover:text-gray-800 hover:shadow-lg hover:shadow-lime-300/50 hover:cursor-pointer
-                        duration-300">
+                        duration-300"
+                        onClick={handleSaveJob}    
+                    >
                         Save
                     </button>
                 </div>
