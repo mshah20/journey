@@ -56,7 +56,8 @@ const JobCard = (props: Props) => {
                 onJobChanged={props.onJobChanged}
             />
 
-            <div className="grid grid-cols-12 p-3 items-center cursor-pointer hover:bg-black/30"
+            <div className="grid grid-cols-12 p-3 items-center cursor-pointer 
+            hover:bg-linear-to-r/hsl from-slate-900 to-cyan-900"
                 onClick={() => {setJobModalIsOpen(true)}}
             >                            
                 <p className="col-span-6 pr-3 truncate"

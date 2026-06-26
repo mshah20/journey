@@ -9,6 +9,7 @@ import LandingPage from './pages/LandingPage'
 import SignupPage from './pages/SignupPage'
 import LoginPage from './pages/LoginPage'
 import DashboardPage from "./pages/DashboardPage";
+import BoardsPage from './pages/BoardsPage';
 
 
 // Job Boards Tab
@@ -36,6 +37,9 @@ const routes = [{
 }, {
   'path': '/dashboard',
   'element': <DashboardPage />
+}, {
+  'path': '/boards',
+  'element': <BoardsPage />
 }]
 
 const App = () => {

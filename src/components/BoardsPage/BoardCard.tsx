@@ -1,0 +1,151 @@
+import { useState } from 'react';
+import { ChevronDownIcon,
+    ChevronUpIcon,
+    StarIcon as StarOutlineIcon
+} from '@heroicons/react/24/outline';
+import { StarIcon } from '@heroicons/react/24/solid';
+import { inputs } from "../../data/BoardsPage";
+import ModalInput from '../Dashboard/ModalInput';
+import axios from "axios";
+
+type Props = {
+    id: string;
+    boardCompany: string;
+    boardUrl: string;
+    isFavorite: boolean;
+    onBoardChanged: Function;
+}
+
+const BoardCard = ({ id, boardCompany, boardUrl, isFavorite, onBoardChanged }: Props) => {
+    const idToken = localStorage.getItem("idToken");
+
+    const [isOpen, setIsOpen] = useState(false);
+    const [company, setCompany] = useState<string>(boardCompany)
+    const [url, setUrl] = useState<string>(boardUrl)
+    const [isFav, setIsFav] = useState<boolean>(isFavorite)
+
+    const inputStates = [{
+        "value": company,
+        "setValue": setCompany
+    }, {
+        "value": url,
+        "setValue": setUrl
+    }]
+
+    const handleDeleteBoard = async (jobId: string) => {
+        const res = await axios.delete(`http://localhost:3000/boards/${jobId}`, {
+            headers: {
+                Authorization: `Bearer ${idToken}`
+            }
+        })
+
+        if (res.status == 200) {
+            console.log('Deleted board successfully.')
+            setIsOpen(false)
+            onBoardChanged()
+        } else {
+            console.error(res.data.message)
+        }
+    }
+
+    const handleUpdateBoard = async (boardId: string, changeFavorite: boolean) => {
+        const updates = { company, url, isFavorite: isFav }
+
+        if (changeFavorite) {
+            updates.isFavorite = !isFav
+            setIsFav(!isFav)
+        }
+
+        const res = await axios.put(`http://localhost:3000/boards/${boardId}`,
+            updates,
+            {
+                headers: {
+                    Authorization: `Bearer ${idToken}`
+                }
+            }
+        )
+
+        if (res.status == 200) {
+            console.log('Updated board successfully.')
+            setIsOpen(false)
+            onBoardChanged()
+        } else {
+            console.error(res.data.message)
+        }
+    }
+
+    return (
+        <div>
+            <div className={`flex justify-between items-center h-16 w-full rounded-t-xl bg-carbon/30 border border-gray-600/50
+                    group  ease-in-out duration-200 hover:bg-linear-to-r/hsl from-slate-900 to-cyan-900
+                    ${isOpen ? 'bg-linear-to-r/hsl' : 'rounded-b-xl'}
+                `}            
+            >
+                <a className={`flex items-center w-full h-full hover:cursor-pointer
+                    ${isOpen ? 'rounded-tl-xl pointer-events-none cursor-default' : 'rounded-l-xl'}`}
+                    href={boardUrl}
+                    target="_blank"
+                >
+                    <h1 className="ml-6">{boardCompany}</h1>
+                </a>
+                
+                <div className='flex h-full items-center'>
+                    <div 
+                        className={`${isFavorite ? '' : 'invisible'} group-hover:visible flex h-full w-12 items-center justify-center cursor-pointer hover:scale-125 duration-100 ease-in active:scale-90`}
+                        onClick={() => handleUpdateBoard(id, true)}
+                    >
+                        {isFavorite ? <StarIcon className='h-5 text-lime-300'/> : <StarOutlineIcon className='h-5 text-lime-300' />}
+                    </div>
+                    
+                    <div className={`${isOpen ? '' : 'invisible'} group-hover:visible flex h-full w-12 items-center justify-center rounded-r-xl`}
+                        onClick={() => setIsOpen(!isOpen)}
+                    >
+                        {isOpen ? <ChevronUpIcon className="h-6" /> : <ChevronDownIcon className="h-6" />}      
+                    </div>                    
+                </div>
+                
+            </div>
+
+            <div
+                className={`overflow-hidden transition-[max-height] duration-300 ease-in-out 
+                     
+                    ${isOpen ? 'max-h-62 border border-b-gray-600/50 border-x-gray-600/50 border-t-0 rounded-b-xl' : 'max-h-0'}`
+                }
+            >
+                <div className="h-62 p-4">
+                    {inputs.map((input, index) => (
+                        <ModalInput 
+                            id={input.id}
+                            label={input.label}
+                            type={input.type}
+                            tag={input.tag}
+                            value={inputStates[index].value}
+                            setValue={inputStates[index].setValue}
+                            placeholder={input.placeholder}
+                            key={input.id}
+                        />
+                    ))}
+
+                    <div className="mt-7 flex justify-center gap-3">
+                        <button className="px-6 py-2 rounded-md text-red-300 
+                            hover:bg-red-300 hover:text-gray-800 hover:shadow-lg hover:shadow-red-300/50 hover:cursor-pointer
+                            duration-300"
+                            onClick={() => handleDeleteBoard(id)}    
+                        >
+                            Delete
+                        </button>
+                        <button className="px-6 py-2 rounded-md text-lime-300 border border-lime-300
+                            hover:bg-lime-300 hover:text-gray-800 hover:shadow-lg hover:shadow-lime-300/50 hover:cursor-pointer
+                            duration-300"
+                            onClick={() => handleUpdateBoard(id, false)}
+                            >
+                            Update
+                        </button>
+                    </div>
+                </div>
+            </div>   
+        </div>
+    )
+}
+ 
+export default BoardCard;
