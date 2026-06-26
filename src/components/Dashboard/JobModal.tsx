@@ -224,14 +224,14 @@ const JobModal = ({ isOpen, setIsOpen, id, jobBoard, jobUrl, jobTitle, jobCompan
                 </div>
 
                 <div className="mt-12 flex justify-center gap-3">
-                    <button className="px-6 py-2 rounded-md border border-white/75
+                    <button className="px-6 py-2 rounded-md
                         hover:bg-gray-200 hover:text-gray-800 hover:shadow-lg hover:shadow-gray-200/50 hover:cursor-pointer
                         duration-300"
                         onClick={() => handleCloseModal()}
                     >
                         Cancel
                     </button>
-                    <button className="px-6 py-2 rounded-md text-red-300 border border-red-300
+                    <button className="px-6 py-2 rounded-md text-red-300
                         hover:bg-red-300 hover:text-gray-800 hover:shadow-lg hover:shadow-red-300/50 hover:cursor-pointer
                         duration-300"
                         onClick={() => handleDeleteJob(id)}    
@@ -245,12 +245,16 @@ const JobModal = ({ isOpen, setIsOpen, id, jobBoard, jobUrl, jobTitle, jobCompan
                         >
                         Update
                     </button>
-                </div>
+                </div>                
 
                 {description && (
-                    <h1 className="mt-18 mb-6 text-3xl font-bold">
-                        Description Preview
-                    </h1>
+                    <>
+                        <hr className="mt-18"/>
+
+                        <h1 className="mt-4 mb-6 text-3xl font-bold">
+                            Description Preview
+                        </h1>
+                    </>                    
                 )}
 
                 <div

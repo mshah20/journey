@@ -80,7 +80,7 @@ const DashboardPage = () => {
                 </div>
 
                 <div className="divide-y divide-gray-400/50">
-                    {applications?.map((app: any, index: number) => (
+                    {applications?.map((app: any) => (
                         <JobCard 
                             id={app.id}
                             board={app.board}
@@ -91,7 +91,7 @@ const DashboardPage = () => {
                             desc={app.description}
                             date={app.date}
                             status={app.status}
-                            key={index}
+                            key={app.id}
                             onJobChanged={loadApps}
                         />
                     ))}
