@@ -155,7 +155,7 @@ const NewJobModal = ({ isOpen, setIsOpen, onJobAdded }: Props) => {
             min-w-[800px] flex items-center justify-center"
             onClick={handleMinimizeModal}    
         >
-            <div className="relative w-[900px] min-w-[700px] max-w-[85%] h-[600px] max-h-[70vh] overflow-y-auto p-6 rounded-md bg-carbon">
+            <div className="relative w-[900px] min-w-[700px] max-w-[85%] h-[600px] max-h-[85vh] overflow-y-auto p-6 rounded-md bg-carbon">
                 <button className="absolute top-3 right-3 cursor-pointer"
                     onClick={() => handleCloseModal()}
                 >

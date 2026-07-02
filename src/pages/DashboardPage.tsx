@@ -5,12 +5,15 @@ import { useState, useEffect } from 'react'
 import JobCard from "../components/Dashboard/JobCard";
 import { useNavigate } from "react-router";
 import axios from "axios";
+import { useApplications } from "../context/ApplicationsContext";
 
 const DashboardPage = () => {
-    const navigate = useNavigate();
+    const navigate = useNavigate()
     const [newModalIsOpen, setNewModalIsOpen] = useState<boolean>(false)
-    const [applications, setApplications] = useState<any>([])
-    const idToken = localStorage.getItem("idToken");
+    const [jobCardIsOpen, setJobCardIsOpen] = useState<boolean>(false)
+    // const [applications, setApplications] = useState<any>([])
+    const idToken = localStorage.getItem("idToken")
+    const { applications, setApplications } = useApplications()
     // const uid = localStorage.getItem("uid");
     // const idToken = await auth.currentUser.getIdToken(true);
     
@@ -45,11 +48,15 @@ const DashboardPage = () => {
             navigate('/login');
         }
 
-        loadApps()
+        if (applications.length === 0) {
+            loadApps()
+        }
     }, [idToken])
 
     return (
-        <>
+        <div className={`h-screen ${(newModalIsOpen || jobCardIsOpen) ? 'overflow-hidden' : ''}`}>
+            <div className="fixed z-[-100] bg-[radial-gradient(ellipse_90%_35%_at_bottom_center,var(--color-lime-900)_5%,#111111_50%)] blur-sm inset-0 min-h-screen"></div>
+            
             <NavBar />
 
             <div className="mx-auto py-20 md:max-w-[60vw]">
@@ -83,8 +90,8 @@ const DashboardPage = () => {
                     {applications?.map((app: any) => (
                         <JobCard 
                             id={app.id}
-                            board={app.board}
-                            url={app.url}
+                            board={app.jobBoard}
+                            url={app.jobURL}
                             title={app.title}
                             company={app.company}
                             companyURL={app.companyURL}
@@ -92,13 +99,14 @@ const DashboardPage = () => {
                             date={app.date}
                             status={app.status}
                             key={app.id}
+                            setCardIsOpen={setJobCardIsOpen}
                             onJobChanged={loadApps}
                         />
                     ))}
                 </div>
                 
             </div>
-        </>
+        </div>
     )
 }
 

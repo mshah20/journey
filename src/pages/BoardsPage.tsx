@@ -6,12 +6,13 @@ import { inputs } from "../data/BoardsPage";
 import ModalInput from "../components/Dashboard/ModalInput";
 import axios from "axios";
 import { useNavigate } from "react-router";
+import { useBoards } from "../context/BoardsContext";
 
 const BoardsPage = () => {
     const idToken = localStorage.getItem("idToken");
     const navigate = useNavigate();
 
-    const [boards, setBoards] = useState<any>([])
+    const { boards, setBoards } = useBoards()
     const [showNewBoardModal, setShowNewBoardModal] = useState<boolean>(false)
     const [company, setCompany] = useState<string>("")
     const [url, setUrl] = useState<string>("")
@@ -85,11 +86,16 @@ const BoardsPage = () => {
             navigate('/login');
         }
 
-        loadBoards()
+        if (boards.length === 0) {
+            loadBoards()    
+        }
     }, [idToken])
 
     return (
         <>
+            <div className="fixed z-[-100] bg-[radial-gradient(ellipse_90%_35%_at_bottom_center,var(--color-lime-900)_5%,#111111_50%)] blur-sm inset-0 min-h-screen"></div>
+            {/* <div className="fixed z-[-100] bg-[linear-gradient(to_top,var(--color-lime-600)_0%,var(--color-lime-600)_10%,#111111_10%,#111111_100%)] blur-lg inset-0 min-h-screen"></div> */}
+
             <NavBar />
 
             <div className="mx-auto py-20 md:max-w-[60vw]">

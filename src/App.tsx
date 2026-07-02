@@ -10,6 +10,8 @@ import SignupPage from './pages/SignupPage'
 import LoginPage from './pages/LoginPage'
 import DashboardPage from "./pages/DashboardPage";
 import BoardsPage from './pages/BoardsPage';
+import StatsPage from './pages/StatsPage';
+import { AppProviders } from './context/AppProviders';
 
 
 // Job Boards Tab
@@ -40,21 +42,26 @@ const routes = [{
 }, {
   'path': '/boards',
   'element': <BoardsPage />
+}, {
+  'path': '/stats',
+  'element': <StatsPage />
 }]
 
 const App = () => {
   return (
+    <AppProviders>
       <Router>
-            <Routes>
-                {routes.map((route, index) => (
-                    <Route 
-                        key={index}
-                        path={route.path}
-                        element={route.element}
-                    />
-                ))}
-            </Routes>
-    </Router>
+        <Routes>
+          {routes.map((route, index) => (
+            <Route 
+              key={index}
+              path={route.path}
+              element={route.element}
+            />
+          ))}
+        </Routes>
+      </Router>
+    </AppProviders>
   )
 }
 

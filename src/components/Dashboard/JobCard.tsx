@@ -11,6 +11,7 @@ type Props = {
     desc: string;
     date: string;
     status: string;
+    setCardIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
     onJobChanged: Function;
 }
 
@@ -53,12 +54,13 @@ const JobCard = (props: Props) => {
                 jobDesc={props.desc}
                 jobDate={props.date}
                 jobStatus={props.status}
+                setCardIsOpen={props.setCardIsOpen}
                 onJobChanged={props.onJobChanged}
             />
 
             <div className="grid grid-cols-12 p-3 items-center cursor-pointer 
-            hover:bg-linear-to-r/hsl from-slate-900 to-cyan-900"
-                onClick={() => {setJobModalIsOpen(true)}}
+                    hover:bg-linear-to-r/hsl from-slate-900 to-emerald-950"
+                onClick={() => {setJobModalIsOpen(true); props.setCardIsOpen(true)}}
             >                            
                 <p className="col-span-6 pr-3 truncate"
                     title={props.title}

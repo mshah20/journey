@@ -76,8 +76,8 @@ const BoardCard = ({ id, boardCompany, boardUrl, isFavorite, onBoardChanged }: P
 
     return (
         <div>
-            <div className={`flex justify-between items-center h-16 w-full rounded-t-xl bg-carbon/30 border border-gray-600/50
-                    group  ease-in-out duration-200 hover:bg-linear-to-r/hsl from-slate-900 to-cyan-900
+            <div className={`flex justify-between items-center h-16 w-full rounded-t-xl bg-carbon/60 border border-gray-600/50
+                    group  ease-in-out duration-200 hover:bg-linear-to-r/hsl from-slate-900 to-emerald-950
                     ${isOpen ? 'bg-linear-to-r/hsl' : 'rounded-b-xl'}
                 `}            
             >
@@ -109,7 +109,7 @@ const BoardCard = ({ id, boardCompany, boardUrl, isFavorite, onBoardChanged }: P
             <div
                 className={`overflow-hidden transition-[max-height] duration-300 ease-in-out 
                      
-                    ${isOpen ? 'max-h-62 border border-b-gray-600/50 border-x-gray-600/50 border-t-0 rounded-b-xl' : 'max-h-0'}`
+                    ${isOpen ? 'bg-[#111111]/50 max-h-62 border border-b-gray-600/50 border-x-gray-600/50 border-t-0 rounded-b-xl' : 'max-h-0'}`
                 }
             >
                 <div className="h-62 p-4">
