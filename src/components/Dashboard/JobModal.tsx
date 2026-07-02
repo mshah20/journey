@@ -17,10 +17,11 @@ type Props = {
     jobDesc: string;
     jobDate: string;
     jobStatus: string;
+    setCardIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
     onJobChanged: Function;
 }
 
-const JobModal = ({ isOpen, setIsOpen, id, jobBoard, jobUrl, jobTitle, jobCompany, jobCompanyURL, jobDesc, jobDate, jobStatus, onJobChanged }: Props) => {
+const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobTitle, jobCompany, jobCompanyURL, jobDesc, jobDate, jobStatus, onJobChanged }: Props) => {
     const idToken = localStorage.getItem("idToken");
     
     const [board, setBoard] = useState<string>(jobBoard)
@@ -52,12 +53,14 @@ const JobModal = ({ isOpen, setIsOpen, id, jobBoard, jobUrl, jobTitle, jobCompan
 
     const handleMinimizeModal = (e: React.MouseEvent<HTMLDivElement>) => {
         if (e.target === e.currentTarget) {            
-            setIsOpen(false)            
+            setIsOpen(false)
+            setCardIsOpen(false)        
         }
     }
 
-    const handleCloseModal = () => {
+    const handleCloseModal = () => {            
         setIsOpen(false)
+        setCardIsOpen(false)
         setBoard(jobBoard)
         setUrl(jobUrl)
         setTitle(jobTitle)
@@ -65,7 +68,7 @@ const JobModal = ({ isOpen, setIsOpen, id, jobBoard, jobUrl, jobTitle, jobCompan
         setCompanyURL(jobCompanyURL)
         setDescription(jobDesc)
         setDate(jobDate)
-        setStatus(jobStatus)
+        setStatus(jobStatus)        
     }
 
     const handleDeleteJob = async (jobId: string) => {
@@ -116,6 +119,7 @@ const JobModal = ({ isOpen, setIsOpen, id, jobBoard, jobUrl, jobTitle, jobCompan
         const handleEscKey = (event: KeyboardEvent) => {
             if (event.key === "Escape") {
                 setIsOpen(false)
+                setCardIsOpen(false)
             }
         }
 
@@ -131,7 +135,7 @@ const JobModal = ({ isOpen, setIsOpen, id, jobBoard, jobUrl, jobTitle, jobCompan
             min-w-[800px] flex items-center justify-center"
             onClick={handleMinimizeModal}    
         >
-            <div className="relative w-[900px] min-w-[700px] max-w-[85%] h-[600px] max-h-[70vh] overflow-y-auto p-6 rounded-md bg-carbon">
+            <div className="relative w-[900px] min-w-[700px] max-w-[85%] h-[600px] max-h-[85vh] overflow-y-auto p-6 rounded-md bg-carbon">
                 <button className="absolute top-3 right-3 cursor-pointer"
                     onClick={() => handleCloseModal()}
                 >
