@@ -1,22 +1,58 @@
 import { createContext, useContext, useState } from "react";
+import { useAuth } from "./AuthContext";
+import axios from "axios";
 
 type BoardsContextType = {
-    boards: any[]
-    setBoards: React.Dispatch<React.SetStateAction<any[]>>
+    boards: any[];
+    boardsLoaded: boolean;
+    loadBoards: (force?: boolean) => Promise<void>;
 }
 
 type BoardsProviderProps = {
     children: React.ReactNode;
-  };
-  
+}
 
 const BoardsContext = createContext<BoardsContextType | null>(null)
 
 export const BoardsProvider = ({ children }: BoardsProviderProps) => {
-    const [boards, setBoards] = useState<any[]>([]);
+    const [boards, setBoards] = useState<any[]>([])
+    const [boardsLoaded, setBoardsLoaded] = useState(false)
+    const { idToken } = useAuth()
+
+    const fetchBoards = async () => {
+        try {
+            const { data } = await axios.get("http://localhost:3000/boards", {
+                headers: {
+                    Authorization: `Bearer ${idToken}`
+                }
+            });
+
+            return data.boards
+
+        } catch (error: any) {
+            console.error(error);
+            throw error
+        } 
+    }
+
+    const loadBoards = async (force = false) => {
+        try {
+            if (boardsLoaded && !force) { return }
+
+            const boards = await fetchBoards()
+            console.log("Loaded boards")
+            setBoards(boards ?? [])
+            setBoardsLoaded(true)
+        } catch (error: any) {
+            console.error("Failed to load boards:", error)
+            throw error
+        }
+    }   
 
     return (
-        <BoardsContext.Provider value={{ boards, setBoards }}>
+        <BoardsContext.Provider 
+            value={{ boards, boardsLoaded, loadBoards }}
+        >
             {children}
         </BoardsContext.Provider>
     )

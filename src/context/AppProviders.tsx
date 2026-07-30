@@ -1,12 +1,15 @@
 import { ApplicationsProvider } from "./ApplicationsContext";
 import { BoardsProvider } from "./BoardsContext";
+import { AuthProvider } from "./AuthContext";
 
 export const AppProviders = ({ children }: { children: React.ReactNode }) => {
   return (
-        <ApplicationsProvider>
-            <BoardsProvider>
-                {children}
-            </BoardsProvider>
-        </ApplicationsProvider>
+        <AuthProvider>
+            <ApplicationsProvider>
+                <BoardsProvider>
+                    {children}
+                </BoardsProvider>
+            </ApplicationsProvider>
+        </AuthProvider>        
     )
 }

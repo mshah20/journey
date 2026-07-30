@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ChevronDownIcon,
     ChevronUpIcon,
     StarIcon as StarOutlineIcon
@@ -7,22 +7,29 @@ import { StarIcon } from '@heroicons/react/24/solid';
 import { inputs } from "../../data/BoardsPage";
 import ModalInput from '../Dashboard/ModalInput';
 import axios from "axios";
+import { showNotification, type NotificationState } from '../../utils/showNotification';
+import ErrorPopup from '../ErrorPopup';
+import { useAuth } from '../../context/AuthContext';
+import { useBoards } from '../../context/BoardsContext';
 
 type Props = {
     id: string;
     boardCompany: string;
     boardUrl: string;
     isFavorite: boolean;
-    onBoardChanged: Function;
 }
 
-const BoardCard = ({ id, boardCompany, boardUrl, isFavorite, onBoardChanged }: Props) => {
-    const idToken = localStorage.getItem("idToken");
+const BoardCard = ({ id, boardCompany, boardUrl, isFavorite }: Props) => {
+    const { idToken } = useAuth()
+    const { loadBoards } = useBoards()
 
     const [isOpen, setIsOpen] = useState(false);
     const [company, setCompany] = useState<string>(boardCompany)
     const [url, setUrl] = useState<string>(boardUrl)
-    const [isFav, setIsFav] = useState<boolean>(isFavorite)
+    const [notification, setNotification] = useState<NotificationState>({
+        message: '',
+        show: false
+    })
 
     const inputStates = [{
         "value": company,
@@ -33,49 +40,64 @@ const BoardCard = ({ id, boardCompany, boardUrl, isFavorite, onBoardChanged }: P
     }]
 
     const handleDeleteBoard = async (jobId: string) => {
-        const res = await axios.delete(`http://localhost:3000/boards/${jobId}`, {
-            headers: {
-                Authorization: `Bearer ${idToken}`
-            }
-        })
+        try {
+            await axios.delete(`http://localhost:3000/boards/${jobId}`, {
+                headers: {
+                    Authorization: `Bearer ${idToken}`
+                }
+            })
 
-        if (res.status == 200) {
             console.log('Deleted board successfully.')
+            await loadBoards(true)            
             setIsOpen(false)
-            onBoardChanged()
-        } else {
-            console.error(res.data.message)
+            
+
+        } catch (error: any) {
+            console.error(error)
+            showNotification(setNotification, error.response.data.message)
         }
     }
 
     const handleUpdateBoard = async (boardId: string, changeFavorite: boolean) => {
-        const updates = { company, url, isFavorite: isFav }
+        try {
+            const newFavorite = changeFavorite ? !isFavorite : isFavorite
 
-        if (changeFavorite) {
-            updates.isFavorite = !isFav
-            setIsFav(!isFav)
-        }
+            const updates = { company, url, isFavorite: newFavorite }
 
-        const res = await axios.put(`http://localhost:3000/boards/${boardId}`,
-            updates,
-            {
-                headers: {
-                    Authorization: `Bearer ${idToken}`
+            await axios.put(`http://localhost:3000/boards/${boardId}`,
+                updates,
+                {
+                    headers: {
+                        Authorization: `Bearer ${idToken}`
+                    }
                 }
-            }
-        )
+            )
 
-        if (res.status == 200) {
             console.log('Updated board successfully.')
-            setIsOpen(false)
-            onBoardChanged()
-        } else {
-            console.error(res.data.message)
+            await loadBoards(true)
+            setIsOpen(false)            
+
+        } catch (error: any) {
+            console.error(error)
+            showNotification(setNotification, error.response.data.message)
         }
     }
 
+    useEffect(() => {
+        setCompany(boardCompany)
+        setUrl(boardUrl)
+    }, [
+        boardCompany,
+        boardUrl,
+        isFavorite,        
+    ])
+
     return (
         <div>
+            {notification.show && 
+                <ErrorPopup message={notification.message} />
+            }
+
             <div className={`flex justify-between items-center h-16 w-full rounded-t-xl bg-carbon/60 border border-gray-600/50
                     group  ease-in-out duration-200 hover:bg-linear-to-r/hsl from-slate-900 to-emerald-950
                     ${isOpen ? 'bg-linear-to-r/hsl' : 'rounded-b-xl'}
@@ -122,6 +144,7 @@ const BoardCard = ({ id, boardCompany, boardUrl, isFavorite, onBoardChanged }: P
                             value={inputStates[index].value}
                             setValue={inputStates[index].setValue}
                             placeholder={input.placeholder}
+                            isRequired={input.isRequired}
                             key={input.id}
                         />
                     ))}
@@ -138,7 +161,7 @@ const BoardCard = ({ id, boardCompany, boardUrl, isFavorite, onBoardChanged }: P
                             hover:bg-lime-300 hover:text-gray-800 hover:shadow-lg hover:shadow-lime-300/50 hover:cursor-pointer
                             duration-300"
                             onClick={() => handleUpdateBoard(id, false)}
-                            >
+                        >
                             Update
                         </button>
                     </div>

@@ -1,22 +1,58 @@
 import { createContext, useContext, useState } from "react";
+import axios from "axios";
+import { useAuth } from "./AuthContext";
 
 type ApplicationsContextType = {
-    applications: any[]
-    setApplications: React.Dispatch<React.SetStateAction<any[]>>
+    applications: any[];
+    applicationsLoaded: boolean;
+    loadApps: (force?: boolean) => Promise<void>;
 }
 
 type ApplicationsProviderProps = {
     children: React.ReactNode;
-  };
-  
+}
 
 const ApplicationsContext = createContext<ApplicationsContextType | null>(null)
 
 export const ApplicationsProvider = ({ children }: ApplicationsProviderProps) => {
-    const [applications, setApplications] = useState<any[]>([]);
+    const [applications, setApplications] = useState<any[]>([])
+    const [applicationsLoaded, setApplicationsLoaded] = useState(false)
+    const { idToken } = useAuth()
+
+    const fetchApplications = async () => {
+        try {
+            const { data } = await axios.get("http://localhost:3000/jobs", {
+                headers: {
+                    Authorization: `Bearer ${idToken}`
+                }
+            });
+
+            return data.jobs
+
+        } catch (error: any) {
+            console.error(error)
+            throw error
+        } 
+    }
+
+    const loadApps = async (force = false) => {
+        try {
+            if (applicationsLoaded && !force) { return }
+
+            const apps = await fetchApplications()
+            console.log("Loaded apps")
+            setApplications(apps ?? [])
+            setApplicationsLoaded(true)
+        } catch (error: any) {
+            console.error("Failed to load applications:", error)
+            throw error
+        }        
+    }   
 
     return (
-        <ApplicationsContext.Provider value={{ applications, setApplications }}>
+        <ApplicationsContext.Provider 
+            value={{ applications, applicationsLoaded, loadApps }}
+        >
             {children}
         </ApplicationsContext.Provider>
     )

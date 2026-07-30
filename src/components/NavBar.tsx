@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router";
+import { useAuth } from "../context/AuthContext";
 
 type navButton = {
     title: string;
@@ -17,6 +18,7 @@ const navButtons: navButton[] = [{
 }]
 
 const NavBar = () => {
+    const { logout } = useAuth();
     const navigate = useNavigate();
 
     const handleNavLink = (navLink: string) => {
@@ -24,8 +26,7 @@ const NavBar = () => {
     }
 
     const handleLogOut = () => {
-        localStorage.removeItem("idToken");
-        localStorage.removeItem("uid");
+        logout()
         navigate('/');
     }
 
@@ -49,7 +50,6 @@ const NavBar = () => {
                     Log Out
                 </button>
             </div>
-            
         </div>
     )
 }

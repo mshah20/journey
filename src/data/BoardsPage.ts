@@ -5,11 +5,13 @@ export const inputs: InputData[] = [{
     "label": "Company",
     "tag": "input",
     "type": "text",
-    "placeholder": "Google"
+    "placeholder": "Google",
+    "isRequired": true
 }, {
     "id": "board-url",
     "label": "URL",
     "tag": "input",
     "type": "text",
-    "placeholder": "https://www.google.com/about/careers"
+    "placeholder": "https://www.google.com/about/careers",
+    "isRequired": true
 }]

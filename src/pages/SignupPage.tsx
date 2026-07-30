@@ -9,8 +9,7 @@ const SignupPage = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     
-    
-    const handleSignup = async (email: string, password: string) => {        
+        const handleSignup = async (email: string, password: string) => {        
         const res = await axios.post("http://localhost:3000/signup", {
             email,
             password

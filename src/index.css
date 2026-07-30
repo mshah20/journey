@@ -2,6 +2,33 @@
 
 @theme {
   --color-carbon: #242424;
+  
+  --animate-fadeInOut: fadeInOut 3s linear forwards;
+  --animate-slideInOut: slideInOut 3s ease-in-out forwards;
+
+  @keyframes fadeInOut {
+    0%, 100% { opacity: 0; }
+    20%, 80% { opacity: 1; }
+  }
+
+  @keyframes slideInOut {
+    0% {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+    5% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    95% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
 }
 
 :root {

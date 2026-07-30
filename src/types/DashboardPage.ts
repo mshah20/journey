@@ -4,6 +4,7 @@ export interface InputData {
     tag: "input" | "textarea";
     type: "text" | "date";
     placeholder?: string;
+    isRequired: boolean;
 }
 
 export interface InputProps {
@@ -14,6 +15,7 @@ export interface InputProps {
     placeholder?: string;
     id: string;
     label: string;
+    isRequired: boolean;
 }
 
 export interface TextAreaProps {

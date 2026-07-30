@@ -1,9 +1,12 @@
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { InformationCircleIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useState, useEffect } from "react";
+import { useAuth } from "../../context/AuthContext";
 import { inputs } from "../../data/Dashboard";
 import ModalInput from "./ModalInput";
 import axios from "axios";
-// import DOMPurify from "dompurify";
+import { showNotification, type NotificationState } from "../../utils/showNotification";
+import ErrorPopup from "../ErrorPopup";
+import { useApplications } from "../../context/ApplicationsContext";
 
 type Props = {
     isOpen: boolean;
@@ -18,11 +21,10 @@ type Props = {
     jobDate: string;
     jobStatus: string;
     setCardIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    onJobChanged: Function;
 }
 
-const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobTitle, jobCompany, jobCompanyURL, jobDesc, jobDate, jobStatus, onJobChanged }: Props) => {
-    const idToken = localStorage.getItem("idToken");
+const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobTitle, jobCompany, jobCompanyURL, jobDesc, jobDate, jobStatus }: Props) => {
+    const { idToken } = useAuth();
     
     const [board, setBoard] = useState<string>(jobBoard)
     const [url, setUrl] = useState<string>(jobUrl)
@@ -31,8 +33,13 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
     const [companyURL, setCompanyURL] = useState<string>(jobCompanyURL)
     const [description, setDescription] = useState<string>(jobDesc)
     const [date, setDate] = useState<string>( jobDate );
-
     const [status, setStatus] = useState<string>(jobStatus)
+    const { loadApps } = useApplications()
+
+    const [notification, setNotification] = useState<NotificationState>({
+        message: '',
+        show: false
+    })
 
     const inputStates = [{
         "value": title,
@@ -72,23 +79,26 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
     }
 
     const handleDeleteJob = async (jobId: string) => {
-        const res = await axios.delete(`http://localhost:3000/jobs/${jobId}`, {
-            headers: {
-                Authorization: `Bearer ${idToken}`
-            }
-        })
+        try {
+            await axios.delete(`http://localhost:3000/jobs/${jobId}`, {
+                headers: {
+                    Authorization: `Bearer ${idToken}`
+                }
+            })
 
-        if (res.status == 200) {
             console.log('Deleted job successfully.')
-            handleCloseModal()
-            onJobChanged()
-        } else {
-            console.error(res.data.message)
+            await loadApps(true)
+            handleCloseModal()        
+
+        } catch (error: any) {
+            console.error(error)
+            showNotification(setNotification, error.response.data.message)
         }
     }
 
     const handleUpdateJob = async (jobId: string) => {
-        const res = await axios.put(`http://localhost:3000/jobs/${jobId}`,
+        try {
+            await axios.put(`http://localhost:3000/jobs/${jobId}`,
             {
                 board,
                 url,
@@ -103,15 +113,15 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
                 headers: {
                     Authorization: `Bearer ${idToken}`
                 }
-            }
-        )
+            })
 
-        if (res.status == 200) {
             console.log('Updated job successfully.')
+            await loadApps(true)               
             handleCloseModal()
-            onJobChanged()
-        } else {
-            console.error(res.data.message)
+
+        } catch (error: any) {
+            console.error(error)
+            showNotification(setNotification, error.response.data.message)
         }
     }
 
@@ -128,6 +138,26 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
         return () => window.removeEventListener("keydown", handleEscKey)
     }, [])
 
+    useEffect(() => {
+        setBoard(jobBoard)
+        setUrl(jobUrl)
+        setTitle(jobTitle)
+        setCompany(jobCompany)
+        setCompanyURL(jobCompanyURL)
+        setDescription(jobDesc)
+        setDate(jobDate)
+        setStatus(jobStatus)
+    }, [
+        jobBoard,
+        jobUrl,
+        jobTitle,
+        jobCompany,
+        jobCompanyURL,
+        jobDesc,
+        jobDate,
+        jobStatus,
+    ])
+
     if (!isOpen) return null
 
     return (
@@ -135,6 +165,10 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
             min-w-[800px] flex items-center justify-center"
             onClick={handleMinimizeModal}    
         >
+            {notification.show && 
+                <ErrorPopup message={notification.message} />
+            }
+
             <div className="relative w-[900px] min-w-[700px] max-w-[85%] h-[600px] max-h-[85vh] overflow-y-auto p-6 rounded-md bg-carbon">
                 <button className="absolute top-3 right-3 cursor-pointer"
                     onClick={() => handleCloseModal()}
@@ -146,7 +180,6 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
                     Job Board
                 </h1>               
 
-                {/* <div className="mt-6 flex items-center gap-3"> */}
                 <div className="mt-10 grid grid-cols-7 items-center">
                     <label htmlFor="job-boards"
                         className="col-span-1"
@@ -180,6 +213,13 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
                     Job Posting
                 </h1>
 
+                <div className="flex gap-1 mt-4 w-min whitespace-nowrap">
+                    <InformationCircleIcon className="h-4" />
+                    <span className="text-xs italic">
+                        * Denotes a required field.
+                    </span>
+                </div>
+
                 {inputs.map((input, index) => (
                     <ModalInput 
                         id={input.id}
@@ -189,6 +229,7 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
                         value={inputStates[index].value}
                         setValue={inputStates[index].setValue}
                         placeholder={input.placeholder}
+                        isRequired={input.isRequired}                        
                         key={input.id}
                     />
                 ))}
@@ -196,28 +237,27 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
                 <div className="mt-6 grid grid-cols-7 items-center">
                     <label className="col-span-1">Status:</label>
                     <div className="col-span-6 grid grid-cols-4 gap-3">
-                        {/* <button className="border border-amber-300 col-span-1 w-full text-center py-2 rounded-md" */}
                         <button className={`col-span-1 w-full border border-amber-300 text-center py-2 rounded-md hover:cursor-pointer
                             ${status === "applied" ? "bg-amber-300 text-gray-800 shadow-lg shadow-amber-300/50 duration-300" : ""}`}
                             onClick={() => setStatus("applied")}
                         >
                             Applied
                         </button>
-                        {/* <button className="border border-gray-500 col-span-1 w-full text-center py-2 rounded-md" */}
+                        
                         <button className={`col-span-1 w-full border border-gray-400 text-center py-2 rounded-md hover:cursor-pointer
                             ${status === "rejected" ? "bg-gray-400 text-gray-800 shadow-lg shadow-gray-400/50 duration-300" : ""}`}
                             onClick={() => setStatus("rejected")}
                         >
                             Rejected
                         </button>
-                        {/* <button className="border border-blue-400 col-span-1 w-full text-center py-2 rounded-md" */}
+                        
                         <button className={`col-span-1 w-full border border-blue-400 text-center py-2 rounded-md hover:cursor-pointer
                             ${status === "offered" ? "bg-blue-400 text-gray-800 shadow-lg shadow-blue-400/50 duration-300" : ""}`}
                             onClick={() => setStatus("offered")}
                         >
                             Offered
                         </button>
-                        {/* <button className="border border-green-400 col-span-1 w-full text-center py-2 rounded-md" */}
+                        
                         <button className={`col-span-1 w-full border border-green-400 text-center py-2 rounded-md hover:cursor-pointer
                             ${status === "accepted" ? "bg-green-400 text-gray-800 shadow-lg shadow-green-400/50 duration-300" : ""}`}
                             onClick={() => setStatus("accepted")}
