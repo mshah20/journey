@@ -16,16 +16,6 @@ import { AppProviders } from './context/AppProviders';
 
 // Job Boards Tab
 // - Recommended Boards, Trending (FAANG)
-// - Add Custom Boards
-
-// Applied Tab
-// - Add Applied Jobs 
-// 	- Link
-// 	- Company
-// 	- Description
-// 	- Date
-
-// Stats Tab?
 
 const routes = [{
   'path': '/',

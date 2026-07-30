@@ -12,7 +12,6 @@ type Props = {
     date: string;
     status: string;
     setCardIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    onJobChanged: Function;
 }
 
 const JobCard = (props: Props) => {
@@ -55,7 +54,6 @@ const JobCard = (props: Props) => {
                 jobDate={props.date}
                 jobStatus={props.status}
                 setCardIsOpen={props.setCardIsOpen}
-                onJobChanged={props.onJobChanged}
             />
 
             <div className="grid grid-cols-12 p-3 items-center cursor-pointer 

@@ -4,9 +4,7 @@ import Step from "../components/LandingPage/Step.tsx";
 import Question from "../components/LandingPage/Question.tsx";
 
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
-
 import { useNavigate } from "react-router";
-
 import { features, steps, faq } from "../data/LandingPage.js";
 
 const LandingPage = () => {
@@ -91,9 +89,6 @@ const LandingPage = () => {
                     <h1 className="font-bold text-4xl mb-1 px-2">
                         It's as simple as 1-2-3.
                     </h1>
-                    {/* <h2 className="text-lg px-8">
-                        Eliminating your time wasted so you can spend it on what matters.
-                    </h2> */}
                 </div>
 
                 <div className="flex justify-center">
@@ -116,13 +111,7 @@ const LandingPage = () => {
                     <h1 className="font-bold text-4xl mb-1 px-2">
                         Frequently Asked Questions
                     </h1>
-                    {/* <h2 className="text-lg px-8">
-                        Eliminating your time wasted so you can spend it on what matters.
-                    </h2> */}
                 </div>
-                {/* FAQ
-                - Why do this
-                Job posting often get deleted after some time, but you may still want to see. */}
             
                 <div className="flex justify-center">
                     <div className="mt-15 flex flex-col gap-4">

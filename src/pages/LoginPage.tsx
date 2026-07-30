@@ -1,33 +1,57 @@
 import { useNavigate } from "react-router";
-import { useState } from "react";
+import { useAuth } from "../context/AuthContext"; 
+import { useState, useEffect } from "react";
 import axios from "axios";
 import loginBackground from "../media/login-bg.png";
+import ErrorPopup from "../components/ErrorPopup";
+import { showNotification } from "../utils/showNotification";
+import type { NotificationState } from "../utils/showNotification";
 
 const LoginPage = () => {
-    const navigate = useNavigate();
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+    const { login } = useAuth();
+    const navigate = useNavigate()
+    const [email, setEmail] = useState<string>('')
+    const [password, setPassword] = useState<string>('')
+    const [notification, setNotification] = useState<NotificationState>({
+        message: '',
+        show: false
+    })
     
     const handleLogin = async (email: string, password: string) => {
-        const res = await axios.post("http://localhost:3000/login", {
-            email,
-            password
-        });
+        try {
+            const res = await axios.post("http://localhost:3000/login", {
+                email,
+                password
+            })
 
-        if (res.status == 200) {
             const { idToken } = res.data;
-
-            localStorage.setItem("idToken", idToken);
-            // localStorage.setItem("uid", uid);
-
+      
+            login(idToken)
             navigate("/dashboard");
-        } else {
-            console.error(res.data.message)
+        } catch (error: any) {
+            console.error(error)
+            showNotification(setNotification, error.response.data.message)
         }
     }
+
+    useEffect(() => {
+        const handleEnterKey = (event: KeyboardEvent) => {
+            if (event.key === "Enter") {
+                handleLogin(email, password)
+            }
+        }
+
+        window.addEventListener("keydown", handleEnterKey)
+
+        return () => window.removeEventListener("keydown", handleEnterKey)
+    }, [email, password])
     
     return (
         <>
+            {notification.show && 
+                <ErrorPopup message={notification.message} />
+            }
+
             <img src={loginBackground} alt="Glowing Green Wavy Horizontal Line" className="right-0 max-h-screen min-w-screen fixed" />
             <div className="bg-carbon/90 px-6 py-10 w-[400px] max-w-[85%] rounded-lg absolute left-1/2 top-1/2 translate-x-[-50%] translate-y-[-50%]">
                 <h1 className="text-lime-300 text-6xl text-center select-none font-serif">Journey</h1>            

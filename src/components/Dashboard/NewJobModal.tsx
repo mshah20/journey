@@ -1,33 +1,40 @@
 import { XMarkIcon, InformationCircleIcon } from "@heroicons/react/24/outline";
 import { useState, useEffect } from "react";
+import { useAuth } from "../../context/AuthContext";
 import { inputs } from "../../data/Dashboard";
 import ModalInput from "./ModalInput";
 import axios from "axios";
 import DOMPurify from "dompurify";
+import ErrorPopup from "../ErrorPopup";
+import { showNotification, type NotificationState } from "../../utils/showNotification";
+import { useApplications } from "../../context/ApplicationsContext";
 
 type ImportState = "idle" | "loading" | "success" | "failed";
 
 type Props = {
     isOpen: boolean;
     setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    onJobAdded: Function;
 }
 
-const NewJobModal = ({ isOpen, setIsOpen, onJobAdded }: Props) => {
-    const idToken = localStorage.getItem("idToken");
+const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
+    const { idToken } = useAuth();
+    const { loadApps } = useApplications()
 
     const [jobBoard, setJobBoard] = useState<string>("linkedin")
     const [jobURL, setJobURL] = useState<string>("")
     const [importState, setImportState] = useState<ImportState>("idle");
     const [showImportError, setShowImportError] = useState<boolean>(false);
     const [importErrorMsg, setImportErrorMsg] = useState<string>("")
+    const [notification, setNotification] = useState<NotificationState>({
+        message: '',
+        show: false
+    })
 
     const [title, setTitle] = useState<string>("")
     const [company, setCompany] = useState<string>("")
     const [companyURL, setCompanyURL] = useState<string>("")
     const [description, setDescription] = useState<string>("")
     const [date, setDate] = useState<string>( new Date().toISOString().split("T")[0] );
-
     const [status, setStatus] = useState<string>("applied")
 
     const inputStates = [{
@@ -73,7 +80,6 @@ const NewJobModal = ({ isOpen, setIsOpen, onJobAdded }: Props) => {
         } catch (error: any) {
             console.error(error);
             setImportErrorMsg(error.response.data.message)
-            // throw error
         }    
     }
 
@@ -95,45 +101,43 @@ const NewJobModal = ({ isOpen, setIsOpen, onJobAdded }: Props) => {
             setImportState("failed")
             setShowImportError(true)
         }
-        
-
-        // setTimeout(() => setImportState("success"), 1500);
-        // setTimeout(() => setImportState("idle"), 1500); // optional reset
     }
 
     const handleSaveJob = async () => {
-        const form = {
-            jobBoard,     
-            jobURL,
-            title,
-            company,
-            companyURL,
-            description,
-            date,
-            status
+        if (!title || !company || !date) {
+            return
         }
 
-        // console.log(form)
-
-        const res = await axios.post(
-            "http://localhost:3000/jobs", 
-            form,
-            {
-                headers: {
-                    Authorization: `Bearer ${idToken}`
-                }
+        try {
+            const form = {
+                jobBoard,     
+                jobURL,
+                title,
+                company,
+                companyURL,
+                description,
+                date,
+                status
             }
-        )
+    
+            await axios.post(
+                "http://localhost:3000/jobs", 
+                form,
+                {
+                    headers: {
+                        Authorization: `Bearer ${idToken}`
+                    }
+                }
+            )
 
-        if (res.status == 200) {
-            // refresh job list?
             console.log('Added job successfully.')
+            await loadApps(true)
             handleCloseModal()
-            onJobAdded()
-        } else {
-            console.error(res.data.message)
-        }
 
+        } catch (error: any) {
+            console.error(error)
+            showNotification(setNotification, error.response.data.message)
+        }
     }
 
     useEffect(() => {
@@ -155,6 +159,10 @@ const NewJobModal = ({ isOpen, setIsOpen, onJobAdded }: Props) => {
             min-w-[800px] flex items-center justify-center"
             onClick={handleMinimizeModal}    
         >
+            {notification.show && 
+                <ErrorPopup message={notification.message} />
+            }
+
             <div className="relative w-[900px] min-w-[700px] max-w-[85%] h-[600px] max-h-[85vh] overflow-y-auto p-6 rounded-md bg-carbon">
                 <button className="absolute top-3 right-3 cursor-pointer"
                     onClick={() => handleCloseModal()}
@@ -173,12 +181,11 @@ const NewJobModal = ({ isOpen, setIsOpen, onJobAdded }: Props) => {
                     </span>
                 </div>
 
-                {/* <div className="mt-6 flex items-center gap-3"> */}
                 <div className="mt-10 grid grid-cols-7 items-center">
                     <label htmlFor="job-boards"
                         className="col-span-1"
                     >
-                        Job Board:
+                        Job Board
                     </label>
                     <select id="job-boards"
                         className="col-span-6 border border-white/50 p-2 rounded-md"
@@ -193,7 +200,7 @@ const NewJobModal = ({ isOpen, setIsOpen, onJobAdded }: Props) => {
                     <label htmlFor="job-url"
                         className="col-span-1"
                     >
-                        URL:
+                        URL
                     </label>
                     <input id="job-url" 
                         value={jobURL}
@@ -254,6 +261,13 @@ const NewJobModal = ({ isOpen, setIsOpen, onJobAdded }: Props) => {
                     Job Posting
                 </h1>
 
+                <div className="flex gap-1 mt-4 w-min whitespace-nowrap">
+                    <InformationCircleIcon className="h-4" />
+                    <span className="text-xs italic">
+                        * Denotes a required field.
+                    </span>
+                </div>
+
                 {inputs.map((input, index) => (
                     <ModalInput 
                         id={input.id}
@@ -263,35 +277,35 @@ const NewJobModal = ({ isOpen, setIsOpen, onJobAdded }: Props) => {
                         value={inputStates[index].value}
                         setValue={inputStates[index].setValue}
                         placeholder={input.placeholder}
+                        isRequired={input.isRequired}
                         key={input.id}
                     />
                 ))}
 
                 <div className="mt-6 grid grid-cols-7 items-center">
-                    <label className="col-span-1">Status:</label>
+                    <label className="col-span-1">Status</label>
                     <div className="col-span-6 grid grid-cols-4 gap-3">
-                        {/* <button className="border border-amber-300 col-span-1 w-full text-center py-2 rounded-md" */}
                         <button className={`col-span-1 w-full border border-amber-300 text-center py-2 rounded-md hover:cursor-pointer
                             ${status === "applied" ? "bg-amber-300 text-gray-800 shadow-lg shadow-amber-300/50 duration-300" : ""}`}
                             onClick={() => setStatus("applied")}
                         >
                             Applied
                         </button>
-                        {/* <button className="border border-gray-500 col-span-1 w-full text-center py-2 rounded-md" */}
+                        
                         <button className={`col-span-1 w-full border border-gray-400 text-center py-2 rounded-md hover:cursor-pointer
                             ${status === "rejected" ? "bg-gray-400 text-gray-800 shadow-lg shadow-gray-400/50 duration-300" : ""}`}
                             onClick={() => setStatus("rejected")}
                         >
                             Rejected
                         </button>
-                        {/* <button className="border border-blue-400 col-span-1 w-full text-center py-2 rounded-md" */}
+                        
                         <button className={`col-span-1 w-full border border-blue-400 text-center py-2 rounded-md hover:cursor-pointer
                             ${status === "offered" ? "bg-blue-400 text-gray-800 shadow-lg shadow-blue-400/50 duration-300" : ""}`}
                             onClick={() => setStatus("offered")}
                         >
                             Offered
                         </button>
-                        {/* <button className="border border-green-400 col-span-1 w-full text-center py-2 rounded-md" */}
+                        
                         <button className={`col-span-1 w-full border border-green-400 text-center py-2 rounded-md hover:cursor-pointer
                             ${status === "accepted" ? "bg-green-400 text-gray-800 shadow-lg shadow-green-400/50 duration-300" : ""}`}
                             onClick={() => setStatus("accepted")}
@@ -329,7 +343,7 @@ const NewJobModal = ({ isOpen, setIsOpen, onJobAdded }: Props) => {
                     dangerouslySetInnerHTML={{ __html: description }}
                 />
             </div>            
-        </div>
+        </div>     
     )
 }
 
