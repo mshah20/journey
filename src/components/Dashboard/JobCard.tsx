@@ -72,23 +72,27 @@ const JobCard = (props: Props) => {
                 </p>
 
                 <div className="hidden md:block col-span-1 justify-self-center">
-                    <svg                
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 48 48"
-                        role="img"
-                        aria-label="LinkedIn logo"
-                        >
-                        <title>LinkedIn</title>
-                        <rect width="48" height="48" fill="#0A66C2" rx="8" />
-                        <path
-                            // fill="#FFFFFF"
-                            d="M14.06 19.2H18.1V34H14.06V19.2ZM16.08 14C14.78 14 13.8 14.98 13.8 16.22C13.8 17.44 14.76 18.44 16.04 18.44H16.06C17.38 18.44 18.34 17.44 18.34 16.22C18.32 14.98 17.38 14 16.08 14ZM20.72 19.2H24.56V21.08H24.62C25.16 20.06 26.48 18.98 28.46 18.98C32.06 18.98 32.8 21.34 32.8 24.46V34H28.76V25.46C28.76 23.7 28.72 21.44 26.38 21.44C24.02 21.44 23.66 23.38 23.66 25.34V34H19.62V19.2H20.72Z"
-                        />
-                    </svg>
+                    {props.board === "linkedin" ? 
+                        <svg                
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 48 48"
+                            role="img"
+                            aria-label="LinkedIn logo"
+                            >
+                            <title>LinkedIn</title>
+                            <rect width="48" height="48" fill="#0A66C2" rx="8" />
+                            <path
+                                // fill="#FFFFFF"
+                                d="M14.06 19.2H18.1V34H14.06V19.2ZM16.08 14C14.78 14 13.8 14.98 13.8 16.22C13.8 17.44 14.76 18.44 16.04 18.44H16.06C17.38 18.44 18.34 17.44 18.34 16.22C18.32 14.98 17.38 14 16.08 14ZM20.72 19.2H24.56V21.08H24.62C25.16 20.06 26.48 18.98 28.46 18.98C32.06 18.98 32.8 21.34 32.8 24.46V34H28.76V25.46C28.76 23.7 28.72 21.44 26.38 21.44C24.02 21.44 23.66 23.38 23.66 25.34V34H19.62V19.2H20.72Z"
+                            />
+                        </svg>
+                        :
+                        <p>Other</p>
+                    }
                 </div>
-                
+            
                 <div className="cols-span-1 justify-self-end" title={props.date}>{timeAgo(props.date)}</div>
 
                 <div title={props.status.charAt(0).toUpperCase() + props.status.slice(1)}
