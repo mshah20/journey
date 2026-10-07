@@ -7,7 +7,7 @@ type Props = {
 
 const Question = ({ ques, ans }: Props) => {
     return (
-        <div className="group min-h-26 max-w-200 p-4 flex items-center border border-gray-600/50 rounded-xl
+        <div className="group min-h-26 max-w-200 p-4 flex items-center border border-gray-600/50 rounded-xl cursor-default
             hover:bg-gray-600/50 duration-300"
         >           
             <div className="w-full flex flex-col">

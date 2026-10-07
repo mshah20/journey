@@ -7,7 +7,7 @@ import { CheckCircleIcon,
 } from '@heroicons/react/24/outline';
 
 import copyImg from "../media/copy.png";
-import enterImg from "../media/enter.png";
+import importImg from "../media/import.png";
 import saveImg from "../media/save.png";
 
 
@@ -32,14 +32,17 @@ export const features: FeatureData[] = [{
 
 export const steps: StepData[] = [{
     "num": "1",
+    "header": "Copy",
     "desc": "Copy the link of the job posting you want to save.",
     "img": copyImg
 }, {
     "num": "2",
-    "desc": "Enter the link into Journey.",
-    "img": enterImg
+    "header": "Import",
+    "desc": "Enter the link into Journey and press import.",
+    "img": importImg
 }, {
     "num": "3",
+    "header": "Save",
     "desc": "View the autofilled job information and save.",
     "img": saveImg
 }]
