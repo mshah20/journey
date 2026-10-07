@@ -6,6 +6,7 @@ export interface FeatureData {
 
 export interface StepData {
     num: string;
+    header: string;
     desc: string;
     img: string;
 }

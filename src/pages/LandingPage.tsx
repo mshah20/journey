@@ -92,9 +92,10 @@ const LandingPage = () => {
                 </div>
 
                 <div className="flex justify-center">
-                    <div className="mt-15 flex flex-col gap-4">
+                    <div className="mt-15 flex gap-4">
                         {steps.map((step) => (
-                            <Step num={step.num} 
+                            <Step num={step.num}
+                                header={step.header} 
                                 desc={step.desc}
                                 img={step.img}
                                 key={step.num}

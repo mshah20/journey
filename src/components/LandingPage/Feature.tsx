@@ -9,7 +9,7 @@ type Props = {
 
 const Feature = ({ title, desc, offset, icon: Icon }: Props) => {
     return (
-        <div className="min-h-26 max-w-180 p-4 flex items-center border border-gray-600/50 rounded-xl
+        <div className="min-h-26 max-w-180 p-4 flex items-center border border-gray-600/50 rounded-xl cursor-default
             hover:bg-gray-600/50 duration-300
             ml-0 md:ml-(--offset)"
             style={{ "--offset": `-${offset}px` } as React.CSSProperties}
