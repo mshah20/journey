@@ -21,7 +21,7 @@ export const ApplicationsProvider = ({ children }: ApplicationsProviderProps) =>
 
     const fetchApplications = async () => {
         try {
-            const { data } = await axios.get("http://localhost:3000/jobs", {
+            const { data } = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/jobs`, {
                 headers: {
                     Authorization: `Bearer ${idToken}`
                 }

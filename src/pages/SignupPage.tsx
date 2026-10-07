@@ -2,30 +2,41 @@ import { useNavigate } from "react-router";
 import { useState } from "react";
 import axios from "axios";
 import loginBackground from "../media/login-bg.png";
-
+import ErrorPopup from "../components/ErrorPopup";
+import { showNotification } from "../utils/showNotification";
+import type { NotificationState } from "../utils/showNotification";
 
 const SignupPage = () => {
     const navigate = useNavigate();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    
-        const handleSignup = async (email: string, password: string) => {        
-        const res = await axios.post("http://localhost:3000/signup", {
-            email,
-            password
-        });
+    const [notification, setNotification] = useState<NotificationState>({
+        message: '',
+        show: false
+    })
 
-        if (res.status == 200) {
+    const handleSignup = async (email: string, password: string) => {
+        try {
+            await axios.post(`${import.meta.env.VITE_API_BASE_URL}/signup`, {
+                email,
+                password
+            })
+
             navigate('/login')
-        } else {
-            console.error(res.data.message)
+        } catch (error: any) {
+            console.error(error)
+            showNotification(setNotification, error.response.data.message)
         }
     }
     
     return (
         <>
+            {notification.show && 
+                <ErrorPopup message={notification.message} />
+            }
+
             <img src={loginBackground} alt="Glowing Green Wavy Horizontal Line" className="right-0 max-h-screen min-w-screen fixed" />
-            <div className="bg-carbon/90 px-6 py-10 w-[400px] max-w-[85%] rounded-lg absolute left-1/2 top-1/2 translate-x-[-50%] translate-y-[-50%]">
+            <div className="bg-carbon/90 px-6 py-10 w-100 max-w-[85%] rounded-lg absolute left-1/2 top-1/2 translate-x-[-50%] translate-y-[-50%]">
                 <h1 className="text-lime-300 text-6xl text-center select-none font-serif">Journey</h1>
 
                 <div className="mt-4">

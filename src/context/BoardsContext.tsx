@@ -21,7 +21,7 @@ export const BoardsProvider = ({ children }: BoardsProviderProps) => {
 
     const fetchBoards = async () => {
         try {
-            const { data } = await axios.get("http://localhost:3000/boards", {
+            const { data } = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/boards`, {
                 headers: {
                     Authorization: `Bearer ${idToken}`
                 }

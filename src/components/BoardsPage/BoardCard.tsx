@@ -41,7 +41,7 @@ const BoardCard = ({ id, boardCompany, boardUrl, isFavorite }: Props) => {
 
     const handleDeleteBoard = async (jobId: string) => {
         try {
-            await axios.delete(`http://localhost:3000/boards/${jobId}`, {
+            await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/${jobId}`, {
                 headers: {
                     Authorization: `Bearer ${idToken}`
                 }
@@ -64,7 +64,7 @@ const BoardCard = ({ id, boardCompany, boardUrl, isFavorite }: Props) => {
 
             const updates = { company, url, isFavorite: newFavorite }
 
-            await axios.put(`http://localhost:3000/boards/${boardId}`,
+            await axios.put(`${import.meta.env.VITE_API_BASE_URL}/boards/${boardId}`,
                 updates,
                 {
                     headers: {

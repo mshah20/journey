@@ -19,7 +19,7 @@ const LoginPage = () => {
     
     const handleLogin = async (email: string, password: string) => {
         try {
-            const res = await axios.post("http://localhost:3000/login", {
+            const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/login`, {
                 email,
                 password
             })

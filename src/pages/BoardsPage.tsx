@@ -46,7 +46,7 @@ const BoardsPage = () => {
 
         try {
             await axios.post(
-                "http://localhost:3000/boards", 
+                `${import.meta.env.VITE_API_BASE_URL}/boards`, 
                 form,
                 {
                     headers: {

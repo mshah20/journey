@@ -74,7 +74,7 @@ const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
 
     const fetchJobDetails = async (link: string) => {
         try {
-            const { data } = await axios.get(`http://localhost:3000/import?url=${link}`)
+            const { data } = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/import?url=${link}`)
             console.log("FE DATA =", data)
             return data
         } catch (error: any) {
@@ -121,7 +121,7 @@ const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
             }
     
             await axios.post(
-                "http://localhost:3000/jobs", 
+                `${import.meta.env.VITE_API_BASE_URL}/jobs`, 
                 form,
                 {
                     headers: {
@@ -193,6 +193,7 @@ const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
                         onChange={(e) => setJobBoard(e.target.value)}
                     >
                         <option value="linkedin">LinkedIn</option>
+                        <option value="other">Other</option>
                     </select>
                 </div>
 

@@ -80,7 +80,7 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
 
     const handleDeleteJob = async (jobId: string) => {
         try {
-            await axios.delete(`http://localhost:3000/jobs/${jobId}`, {
+            await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/jobs/${jobId}`, {
                 headers: {
                     Authorization: `Bearer ${idToken}`
                 }
@@ -98,17 +98,18 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
 
     const handleUpdateJob = async (jobId: string) => {
         try {
-            await axios.put(`http://localhost:3000/jobs/${jobId}`,
-            {
-                board,
-                url,
+            const updates = {
+                jobBoard: board,
+                jobUrl: url,
                 title,
                 company,
                 companyURL,
                 description,
                 date,
-                status,                                
-            },
+                status, 
+            }
+
+            await axios.put(`${import.meta.env.VITE_API_BASE_URL}/jobs/${jobId}`, updates,
             {
                 headers: {
                     Authorization: `Bearer ${idToken}`
@@ -192,6 +193,7 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
                         onChange={(e) => setBoard(e.target.value)}
                     >
                         <option value="linkedin">LinkedIn</option>
+                        <option value="other">Other</option>
                     </select>
                 </div>
 
