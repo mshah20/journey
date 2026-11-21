@@ -2,8 +2,10 @@ import { createContext, useContext, useState } from "react";
 import { useAuth } from "./AuthContext";
 import axios from "axios";
 
+import type { Board } from "../types/BoardsPage";
+
 type BoardsContextType = {
-    boards: any[];
+    boards: Board[];
     boardsLoaded: boolean;
     loadBoards: (force?: boolean) => Promise<void>;
 }
@@ -15,7 +17,7 @@ type BoardsProviderProps = {
 const BoardsContext = createContext<BoardsContextType | null>(null)
 
 export const BoardsProvider = ({ children }: BoardsProviderProps) => {
-    const [boards, setBoards] = useState<any[]>([])
+    const [boards, setBoards] = useState<Board[]>([])
     const [boardsLoaded, setBoardsLoaded] = useState(false)
     const { idToken } = useAuth()
 

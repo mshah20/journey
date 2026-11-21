@@ -26,3 +26,19 @@ export interface TextAreaProps {
     id: string;
     label: string;
 }
+
+export type ApplicationStatus = "applied" | "rejected" | "offered" | "accepted";
+
+export interface Application {
+    id: string;
+    uid: string;
+    jobBoard: string;
+    jobURL: string;
+    title: string;
+    company: string;
+    companyURL: string;
+    description: string;
+    date: string;
+    status: ApplicationStatus;
+    timestamp?: unknown;
+}

@@ -77,7 +77,7 @@ const DashboardPage = () => {
                             </div>
 
                             <div className="divide-y divide-gray-400/50">
-                                {applications?.map((app: any) => (
+                                {applications.map((app) => (
                                     <JobCard
                                         id={app.id}
                                         board={app.jobBoard}

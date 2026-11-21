@@ -158,7 +158,7 @@ const BoardsPage = () => {
                             <p className="text-gray-500 text-right text-sm mb-4">{boards.length} boards shown.</p>
 
                             <div className="flex flex-col gap-4">
-                                {boards?.map((board: any) => (
+                                {boards?.map((board) => (
                                     <BoardCard 
                                         id={board.id}
                                         boardCompany={board.company}

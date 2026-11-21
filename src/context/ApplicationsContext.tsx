@@ -1,9 +1,10 @@
 import { createContext, useContext, useState } from "react";
 import axios from "axios";
 import { useAuth } from "./AuthContext";
+import type { Application } from "../types/DashboardPage";
 
 type ApplicationsContextType = {
-    applications: any[];
+    applications: Application[];
     applicationsLoaded: boolean;
     loadApps: (force?: boolean) => Promise<void>;
 }
@@ -15,13 +16,13 @@ type ApplicationsProviderProps = {
 const ApplicationsContext = createContext<ApplicationsContextType | null>(null)
 
 export const ApplicationsProvider = ({ children }: ApplicationsProviderProps) => {
-    const [applications, setApplications] = useState<any[]>([])
+    const [applications, setApplications] = useState<Application[]>([])
     const [applicationsLoaded, setApplicationsLoaded] = useState(false)
     const { idToken } = useAuth()
 
     const fetchApplications = async () => {
         try {
-            const { data } = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/jobs`, {
+            const { data } = await axios.get<{ jobs: Application[] }>(`${import.meta.env.VITE_API_BASE_URL}/jobs`, {
                 headers: {
                     Authorization: `Bearer ${idToken}`
                 }

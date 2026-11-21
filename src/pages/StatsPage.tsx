@@ -10,11 +10,7 @@ import { PieChart, Pie,
 import CustomPie from "../components/StatsPage/CustomPie";
 import { useApplications } from "../context/ApplicationsContext";
 import { EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
-
-type ApplicationStatus = "applied" | "rejected" | "offered" | "accepted"
-type Application = {
-    status: ApplicationStatus
-}
+import type { Application, ApplicationStatus } from "../types/DashboardPage";
 
 const renderLabel = (props: PieLabelRenderProps) => {
     const {

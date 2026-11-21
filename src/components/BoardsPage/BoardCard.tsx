@@ -39,9 +39,9 @@ const BoardCard = ({ id, boardCompany, boardUrl, isFavorite }: Props) => {
         "setValue": setUrl
     }]
 
-    const handleDeleteBoard = async (jobId: string) => {
+    const handleDeleteBoard = async (boardId: string) => {
         try {
-            await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/${jobId}`, {
+            await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/boards/${boardId}`, {
                 headers: {
                     Authorization: `Bearer ${idToken}`
                 }
