@@ -1,15 +1,25 @@
 import { ApplicationsProvider } from "./ApplicationsContext";
 import { BoardsProvider } from "./BoardsContext";
-import { AuthProvider } from "./AuthContext";
+import { AuthProvider, useAuth } from "./AuthContext";
+
+const UserDataProviders = ({ children }: { children: React.ReactNode }) => {
+  const { idToken } = useAuth();
+
+  return (
+    <ApplicationsProvider key={idToken ?? "signed-out"}>
+      <BoardsProvider>
+        {children}
+      </BoardsProvider>
+    </ApplicationsProvider>
+  );
+};
 
 export const AppProviders = ({ children }: { children: React.ReactNode }) => {
   return (
-        <AuthProvider>
-            <ApplicationsProvider>
-                <BoardsProvider>
-                    {children}
-                </BoardsProvider>
-            </ApplicationsProvider>
-        </AuthProvider>        
-    )
-}
+    <AuthProvider>
+      <UserDataProviders>
+        {children}
+      </UserDataProviders>
+    </AuthProvider>
+  );
+};
