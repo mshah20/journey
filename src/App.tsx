@@ -8,6 +8,7 @@ import {
 import LandingPage from './pages/LandingPage'
 import SignupPage from './pages/SignupPage'
 import LoginPage from './pages/LoginPage'
+import PasswordResetPage from './pages/PasswordResetPage'
 import DashboardPage from "./pages/DashboardPage";
 import BoardsPage from './pages/BoardsPage';
 import StatsPage from './pages/StatsPage';
@@ -26,6 +27,9 @@ const routes = [{
 }, {
   'path': '/login',
   'element': <LoginPage />
+}, {
+  'path': '/reset-password',
+  'element': <PasswordResetPage />
 }, {
   'path': '/dashboard',
   'element': <DashboardPage />

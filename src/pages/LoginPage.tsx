@@ -73,6 +73,10 @@ const LoginPage = () => {
                     />
                 </div>
 
+                <div className="text-right text-xs mt-2">
+                    <a href="/reset-password" className="text-blue-500 hover:underline">Forgot password?</a>
+                </div>
+
                 <button className="w-full mt-8 mb-2 p-2 rounded text-lime-300 border border-lime-300 
                     hover:bg-lime-300 hover:text-gray-800 hover:shadow-lg hover:shadow-lime-300/50 hover:cursor-pointer active:scale-[0.98]
                     duration-300"
