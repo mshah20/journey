@@ -34,7 +34,7 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
     const [description, setDescription] = useState<string>(jobDesc)
     const [date, setDate] = useState<string>( jobDate );
     const [status, setStatus] = useState<string>(jobStatus)
-    const { loadApps } = useApplications()
+    const { loadDashboardApps } = useApplications()
 
     const [notification, setNotification] = useState<NotificationState>({
         message: '',
@@ -87,7 +87,7 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
             })
 
             console.log('Deleted job successfully.')
-            await loadApps(true)
+            await loadDashboardApps(true)
             handleCloseModal()        
 
         } catch (error: any) {
@@ -117,7 +117,7 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
             })
 
             console.log('Updated job successfully.')
-            await loadApps(true)               
+            await loadDashboardApps(true)
             handleCloseModal()
 
         } catch (error: any) {
