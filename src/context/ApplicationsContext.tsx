@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useRef, useState } from "react";
 import axios from "axios";
 import { useAuth } from "./AuthContext";
-import type { Application } from "../types/DashboardPage";
+import type { Application, ApplicationStats } from "../types/DashboardPage";
 
 type DashboardApplicationsPage = {
     jobs: Application[];
@@ -10,9 +10,9 @@ type DashboardApplicationsPage = {
 }
 
 type ApplicationsContextType = {
-    applications: Application[];
-    applicationsLoaded: boolean;
-    loadApps: (force?: boolean) => Promise<void>;
+    applicationStats: ApplicationStats | null;
+    applicationStatsLoaded: boolean;
+    loadApplicationStats: () => Promise<void>;
     dashboardApplications: Application[];
     dashboardApplicationsLoaded: boolean;
     hasMoreDashboardApplications: boolean;
@@ -28,8 +28,8 @@ type ApplicationsProviderProps = {
 const ApplicationsContext = createContext<ApplicationsContextType | null>(null)
 
 export const ApplicationsProvider = ({ children }: ApplicationsProviderProps) => {
-    const [applications, setApplications] = useState<Application[]>([])
-    const [applicationsLoaded, setApplicationsLoaded] = useState(false)
+    const [applicationStats, setApplicationStats] = useState<ApplicationStats | null>(null)
+    const [applicationStatsLoaded, setApplicationStatsLoaded] = useState(false)
     const [dashboardApplications, setDashboardApplications] = useState<Application[]>([])
     const [dashboardApplicationsLoaded, setDashboardApplicationsLoaded] = useState(false)
     const [hasMoreDashboardApplications, setHasMoreDashboardApplications] = useState(false)
@@ -40,37 +40,39 @@ export const ApplicationsProvider = ({ children }: ApplicationsProviderProps) =>
     const dashboardLoadInProgressRef = useRef(false)
     const dashboardRefreshInProgressRef = useRef(false)
     const loadingMoreDashboardAppsRef = useRef(false)
+    const applicationStatsRequestIdRef = useRef(0)
+    const applicationStatsLoadInProgressRef = useRef(false)
     const { idToken } = useAuth()
 
-    const fetchApplications = async () => {
+    const loadApplicationStats = useCallback(async () => {
+        if (applicationStatsLoaded || applicationStatsLoadInProgressRef.current) { return }
+
+        const requestId = ++applicationStatsRequestIdRef.current
+        applicationStatsLoadInProgressRef.current = true
         try {
-            const { data } = await axios.get<{ jobs: Application[] }>(`${import.meta.env.VITE_API_BASE_URL}/jobs`, {
-                headers: {
-                    Authorization: `Bearer ${idToken}`
+            const { data } = await axios.get<{ stats: ApplicationStats }>(
+                `${import.meta.env.VITE_API_BASE_URL}/jobs/stats`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${idToken}`
+                    }
                 }
-            });
+            )
+            if (requestId !== applicationStatsRequestIdRef.current) { return }
 
-            return data.jobs
+            setApplicationStats(data.stats)
+            setApplicationStatsLoaded(true)
+        } catch (error) {
+            if (requestId !== applicationStatsRequestIdRef.current) { return }
 
-        } catch (error: any) {
-            console.error(error)
+            console.error("Failed to load application stats:", error)
             throw error
-        } 
-    }
-
-    const loadApps = async (force = false) => {
-        try {
-            if (applicationsLoaded && !force) { return }
-
-            const apps = await fetchApplications()
-            console.log("Loaded apps")
-            setApplications(apps ?? [])
-            setApplicationsLoaded(true)
-        } catch (error: any) {
-            console.error("Failed to load applications:", error)
-            throw error
-        }        
-    }   
+        } finally {
+            if (requestId === applicationStatsRequestIdRef.current) {
+                applicationStatsLoadInProgressRef.current = false
+            }
+        }
+    }, [applicationStatsLoaded, idToken])
 
     const loadDashboardApps = useCallback(async (force = false) => {
         if (dashboardApplicationsLoaded && !force) { return }
@@ -81,7 +83,10 @@ export const ApplicationsProvider = ({ children }: ApplicationsProviderProps) =>
         dashboardRefreshInProgressRef.current = true
 
         if (force) {
-            setApplicationsLoaded(false)
+            applicationStatsRequestIdRef.current++
+            applicationStatsLoadInProgressRef.current = false
+            setApplicationStats(null)
+            setApplicationStatsLoaded(false)
             loadingMoreDashboardAppsRef.current = false
             setIsLoadingMoreDashboardApplications(false)
         }
@@ -174,9 +179,9 @@ export const ApplicationsProvider = ({ children }: ApplicationsProviderProps) =>
     return (
         <ApplicationsContext.Provider 
             value={{
-                applications,
-                applicationsLoaded,
-                loadApps,
+                applicationStats,
+                applicationStatsLoaded,
+                loadApplicationStats,
                 dashboardApplications,
                 dashboardApplicationsLoaded,
                 hasMoreDashboardApplications,
