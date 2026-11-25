@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import NavBar from "../components/NavBar";
@@ -10,7 +10,7 @@ import { PieChart, Pie,
 import CustomPie from "../components/StatsPage/CustomPie";
 import { useApplications } from "../context/ApplicationsContext";
 import { EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
-import type { Application, ApplicationStatus } from "../types/DashboardPage";
+import axios from "axios";
 
 const renderLabel = (props: PieLabelRenderProps) => {
     const {
@@ -43,64 +43,54 @@ const renderLabel = (props: PieLabelRenderProps) => {
     )
 }
 
-const countApplicationStatus = (apps: Application[]) => {
-    const counts: Record<ApplicationStatus, number> = { 
-        applied: 0, 
-        rejected: 0, 
-        offered: 0, 
-        accepted: 0 
-    }
-
-    apps.forEach(app => {
-        counts[app.status]++
-    })
-
-    return counts
-}
-
 const StatsPage = () => {
     const { idToken } = useAuth();
     const navigate = useNavigate();
-    const { applications, applicationsLoaded, loadApps } = useApplications()
-    const [data, setData] = useState<any[]>([
-        { name: "Applied", value: 0 },
-        { name: "Rejected", value: 0 },
-        { name: "Offered", value: 0 },
-        { name: "Accepted", value: 0 },
-    ])
+    const { applicationStats, applicationStatsLoaded, loadApplicationStats } = useApplications()
+    const [statsError, setStatsError] = useState("")
+    const stats = applicationStats ?? {
+        total: 0,
+        applied: 0,
+        rejected: 0,
+        offered: 0,
+        accepted: 0
+    }
+    const data = [
+        { name: "Applied", value: stats.applied },
+        { name: "Rejected", value: stats.rejected },
+        { name: "Offered", value: stats.offered },
+        { name: "Accepted", value: stats.accepted }
+    ]
 
     const COLORS = ["#ffd230", "#99a1af", "#51a2ff", "#05df72"]
+
+    const handleStatsLoadError = useCallback((error: unknown) => {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+            navigate('/login')
+            return
+        }
+
+        const message = axios.isAxiosError(error) && typeof error.response?.data?.message === "string"
+            ? error.response.data.message
+            : "Unable to load statistics. Please try again."
+        setStatsError(message)
+    }, [navigate])
 
     useEffect(() => {  
         if (!idToken) {
             navigate('/login');
-        }
-    
-        const init = async () => {
-            try {
-                if (!applicationsLoaded) {
-                    await loadApps()
-                }
-            } catch (error: any) {
-                if (error.response?.status === 401) {
-                    navigate('/login')
-                }
-            }
+            return
         }
 
-        init()
-    }, [idToken, applicationsLoaded])
+        if (!applicationStatsLoaded) {
+            void loadApplicationStats().catch(handleStatsLoadError)
+        }
+    }, [idToken, applicationStatsLoaded, loadApplicationStats, handleStatsLoadError, navigate])
 
-    useEffect(() => {
-        const count = countApplicationStatus(applications)
-
-        setData([
-            { name: "Applied", value: count.applied },
-            { name: "Rejected", value: count.rejected },
-            { name: "Offered", value: count.offered },
-            { name: "Accepted", value: count.accepted },
-        ])
-    }, [applications])
+    const retryLoadStats = () => {
+        setStatsError("")
+        void loadApplicationStats().catch(handleStatsLoadError)
+    }
 
     return (
         <div className="">
@@ -108,9 +98,23 @@ const StatsPage = () => {
 
             <NavBar />
 
-            {!applicationsLoaded ? (
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse">
-                    <EllipsisHorizontalIcon className="h-8" />
+            {!applicationStatsLoaded ? (
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+                    {statsError ? (
+                        <div role="alert">
+                            <p>{statsError}</p>
+                            <button
+                                className="mt-2 text-lime-300 hover:underline"
+                                onClick={retryLoadStats}
+                            >
+                                Try again
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="animate-pulse">
+                            <EllipsisHorizontalIcon className="h-8" />
+                        </div>
+                    )}
                 </div>
             ) : (
                 <div className="mx-auto py-20 md:max-w-[60vw]">
@@ -137,7 +141,7 @@ const StatsPage = () => {
 
                         <div className="bg-carbon/60 p-4 h-fit min-w-fit w-56 grid grid-cols-3 gap-x-5 gap-y-2 rounded-xl border border-gray-600/50">                    
                             <p className="text-right col-span-2">Total: </p>
-                            <p className="col-span-1">{applications.length}</p>
+                            <p className="col-span-1">{stats.total}</p>
                             
                             <p className="text-right col-span-2">Applied: </p>
                             <p className="col-span-1">{data[0].value}</p>

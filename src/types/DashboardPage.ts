@@ -42,3 +42,11 @@ export interface Application {
     status: ApplicationStatus;
     timestamp?: unknown;
 }
+
+export interface ApplicationStats {
+    total: number;
+    applied: number;
+    rejected: number;
+    offered: number;
+    accepted: number;
+}
