@@ -1,37 +1,80 @@
 import NavBar from "../components/NavBar";
 import { PlusIcon, EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
 import NewJobModal from "../components/Dashboard/NewJobModal";
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import JobCard from "../components/Dashboard/JobCard";
 import { useNavigate } from "react-router";
 import { useApplications } from "../context/ApplicationsContext";
+import axios from "axios";
 
 const DashboardPage = () => {
     const navigate = useNavigate()
     const [newModalIsOpen, setNewModalIsOpen] = useState<boolean>(false)
     const [jobCardIsOpen, setJobCardIsOpen] = useState<boolean>(false)
+    const [initialLoadError, setInitialLoadError] = useState("")
+    const [loadMoreError, setLoadMoreError] = useState("")
+    const bottomSentinelRef = useRef<HTMLDivElement>(null)
     const idToken = localStorage.getItem("idToken")
-    const { applications, applicationsLoaded, loadApps } = useApplications()
+    const {
+        dashboardApplications,
+        dashboardApplicationsLoaded,
+        hasMoreDashboardApplications,
+        isLoadingMoreDashboardApplications,
+        loadDashboardApps,
+        loadMoreDashboardApps
+    } = useApplications()
+
+    const getErrorMessage = (error: unknown, fallback: string) => (
+        axios.isAxiosError(error) && typeof error.response?.data?.message === "string"
+            ? error.response.data.message
+            : fallback
+    )
+
+    const handleLoadMore = useCallback(async () => {
+        setLoadMoreError("")
+        try {
+            await loadMoreDashboardApps()
+        } catch (error) {
+            if (axios.isAxiosError(error) && error.response?.status === 401) {
+                navigate('/login')
+                return
+            }
+            setLoadMoreError(getErrorMessage(error, "Unable to load more applications. Please try again."))
+        }
+    }, [loadMoreDashboardApps, navigate])
 
     useEffect(() => {  
         if (!idToken) {
             navigate('/login');
+            return
         }
 
-        const init = async () => {
-            try {
-                if (!applicationsLoaded) {
-                    await loadApps()
-                }
-            } catch (error: any) {
-                if (error.response?.status === 401) {
+        if (!dashboardApplicationsLoaded) {
+            loadDashboardApps().catch((error: unknown) => {
+                if (axios.isAxiosError(error) && error.response?.status === 401) {
                     navigate('/login')
+                    return
                 }
-            }
+                setInitialLoadError(getErrorMessage(error, "Unable to load applications. Please try again."))
+            })
         }
-    
-        init()
-    }, [idToken, applicationsLoaded])
+    }, [idToken, dashboardApplicationsLoaded, loadDashboardApps, navigate])
+
+    useEffect(() => {
+        const sentinel = bottomSentinelRef.current
+        if (!dashboardApplicationsLoaded || !hasMoreDashboardApplications || !sentinel) {
+            return
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                void handleLoadMore()
+            }
+        })
+
+        observer.observe(sentinel)
+        return () => observer.disconnect()
+    }, [dashboardApplicationsLoaded, hasMoreDashboardApplications, handleLoadMore])
 
     return (
         <div className={`h-screen ${(newModalIsOpen || jobCardIsOpen) ? 'overflow-hidden' : ''}`}>
@@ -39,9 +82,26 @@ const DashboardPage = () => {
             
             <NavBar />
             
-            {!applicationsLoaded ? (
+            {!dashboardApplicationsLoaded ? (
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse">
-                    <EllipsisHorizontalIcon className="h-8" />
+                    {initialLoadError ? (
+                        <div className="text-center" role="alert">
+                            <p>{initialLoadError}</p>
+                            <button
+                                className="mt-2 text-lime-300 hover:underline"
+                                onClick={() => {
+                                    setInitialLoadError("")
+                                    loadDashboardApps(true).catch((error: unknown) => {
+                                        setInitialLoadError(getErrorMessage(error, "Unable to load applications. Please try again."))
+                                    })
+                                }}
+                            >
+                                Try again
+                            </button>
+                        </div>
+                    ) : (
+                        <EllipsisHorizontalIcon className="h-8" />
+                    )}
                 </div>
             ) : (
                 <div className="mx-auto py-20 md:max-w-[60vw]">
@@ -62,7 +122,7 @@ const DashboardPage = () => {
                         />
                     </div>
                     
-                    {(applicationsLoaded && applications.length === 0) ? (
+                    {(dashboardApplicationsLoaded && dashboardApplications.length === 0) ? (
                         <div>
                             <p className="text-gray-500 text-center">You don't have any applications. Add an application now to get started!</p>
                         </div>
@@ -77,7 +137,7 @@ const DashboardPage = () => {
                             </div>
 
                             <div className="divide-y divide-gray-400/50">
-                                {applications.map((app) => (
+                                {dashboardApplications.map((app) => (
                                     <JobCard
                                         id={app.id}
                                         board={app.jobBoard}
@@ -92,9 +152,32 @@ const DashboardPage = () => {
                                         setCardIsOpen={setJobCardIsOpen}
                                     />
                                 ))}
-                            </div>  
+                            </div>
                         </>
-                    )}   
+                    )}
+
+                    {hasMoreDashboardApplications && (
+                        <div ref={bottomSentinelRef} className="h-2" aria-hidden="true" />
+                    )}
+
+                    {isLoadingMoreDashboardApplications && (
+                        <div className="flex items-center justify-center gap-2 py-6 animate-pulse" role="status">
+                            <EllipsisHorizontalIcon className="h-8" />
+                            <span>Loading more applications...</span>
+                        </div>
+                    )}
+
+                    {loadMoreError && (
+                        <div className="py-4 text-center" role="alert">
+                            <p>{loadMoreError}</p>
+                            <button
+                                className="mt-2 text-lime-300 hover:underline"
+                                onClick={() => void handleLoadMore()}
+                            >
+                                Try again
+                            </button>
+                        </div>
+                    )}
                 </div>
             )}
         </div>

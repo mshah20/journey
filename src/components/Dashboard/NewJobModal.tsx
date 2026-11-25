@@ -18,7 +18,7 @@ type Props = {
 
 const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
     const { idToken } = useAuth();
-    const { loadApps } = useApplications()
+    const { loadDashboardApps } = useApplications()
 
     const [jobBoard, setJobBoard] = useState<string>("linkedin")
     const [jobURL, setJobURL] = useState<string>("")
@@ -131,7 +131,7 @@ const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
             )
 
             console.log('Added job successfully.')
-            await loadApps(true)
+            await loadDashboardApps(true)
             handleCloseModal()
 
         } catch (error: any) {
