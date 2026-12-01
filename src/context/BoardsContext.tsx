@@ -42,7 +42,6 @@ export const BoardsProvider = ({ children }: BoardsProviderProps) => {
             if (boardsLoaded && !force) { return }
 
             const boards = await fetchBoards()
-            console.log("Loaded boards")
             setBoards(boards ?? [])
             setBoardsLoaded(true)
         } catch (error: any) {

@@ -4,16 +4,10 @@ import Step from "../components/LandingPage/Step.tsx";
 import Question from "../components/LandingPage/Question.tsx";
 
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
-import { useNavigate } from "react-router";
+
 import { features, steps, faq } from "../data/LandingPage.js";
 
 const LandingPage = () => {
-    const navigate = useNavigate();
-
-    const handleGetStarted = () => {
-        navigate('/login')
-    }
-
     return (
         <>
             <LandingNavBar />
@@ -31,14 +25,14 @@ const LandingPage = () => {
                         Improve your job search by getting ahead of the curve. We provide the tools, you choose the path.
                     </p>
 
-                    <div className="flex flex-col items-center md:grid md:grid-cols-4 gap-4">
-                        <button className="md:col-start-2 px-6 py-2 rounded-md text-lime-300 border border-lime-300
-                            hover:bg-lime-300 hover:text-gray-800 hover:shadow-lg hover:shadow-lime-300/50 hover:cursor-pointer
-                            duration-300"
-                            onClick={() => handleGetStarted()}
+                    <div className="flex flex-col items-center md:grid md:grid-cols-4 gap-4">                        
+                        <a className="md:col-start-2 px-6 py-2 rounded-md text-lime-300 border border-lime-300
+                                hover:bg-lime-300 hover:text-gray-800 hover:shadow-lg hover:shadow-lime-300/50 hover:cursor-pointer
+                                duration-300"
+                            href="/signup"
                         >
                             Get Started
-                        </button>
+                        </a>
 
                         <a className="md:cols-start-3 px-6 py-2 rounded-md border border-white/75
                             hover:bg-gray-200 hover:text-gray-800 hover:shadow-lg hover:shadow-gray-200/50 hover:cursor-pointer
