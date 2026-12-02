@@ -24,7 +24,7 @@ const LandingNavBar = () => {
             <div className="flex flex-1 items-center justify-between md:justify-end md:gap-8">               
                 {navButtons.map((navButton, index) => (
                     <a href={navButton.href}
-                        className="hover:text-lime-300 duration-300 border border-red-500"
+                        className="hover:text-lime-300 duration-300"
                         key={index}
                     >
                         {navButton.title}
