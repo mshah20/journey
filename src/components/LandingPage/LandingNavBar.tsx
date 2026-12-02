@@ -21,10 +21,10 @@ const LandingNavBar = () => {
         <div className="backdrop-blur-md fixed top-0 left-0 h-16 px-2 md:px-16 w-full flex items-center justify-between z-10">
             <a href="#" className="hidden md:block">Journey</a>
 
-            <div className="flex items-center gap-8">               
+            <div className="flex flex-1 items-center justify-between md:justify-end md:gap-8">               
                 {navButtons.map((navButton, index) => (
                     <a href={navButton.href}
-                        className="hover:text-lime-300 duration-300"
+                        className="hover:text-lime-300 duration-300 border border-red-500"
                         key={index}
                     >
                         {navButton.title}
@@ -33,7 +33,7 @@ const LandingNavBar = () => {
 
                 <a className="px-6 py-2 rounded-md text-lime-300 border border-lime-300
                         hover:bg-lime-300 hover:text-gray-800 hover:shadow-lg hover:shadow-lime-300/50 hover:cursor-pointer duration-300"
-                    href="/dashboard"          
+                    href="/login"          
                 >
                     Log In
                 </a>

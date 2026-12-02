@@ -13,7 +13,7 @@ const LandingPage = () => {
             <LandingNavBar />
             
             <section className="relative flex flex-col items-center text-center min-h-screen pb-24">
-                <div className="mt-[25vh]">
+                <div className="mt-[15vh] md:mt-[25vh]">
                     <h1 className="text-8xl font-bold">
                         The 
                         <span className="text-lime-300"> Journey</span>
@@ -34,7 +34,7 @@ const LandingPage = () => {
                             Get Started
                         </a>
 
-                        <a className="md:cols-start-3 px-6 py-2 rounded-md border border-white/75
+                        <a className="md:col-start-3 px-6 py-2 rounded-md border border-white/75
                             hover:bg-gray-200 hover:text-gray-800 hover:shadow-lg hover:shadow-gray-200/50 hover:cursor-pointer
                             duration-300" 
                             href="#features"
@@ -86,7 +86,7 @@ const LandingPage = () => {
                 </div>
 
                 <div className="flex justify-center">
-                    <div className="mt-15 flex gap-4">
+                    <div className="mt-15 flex flex-col md:flex-row items-center gap-4">
                         {steps.map((step) => (
                             <Step num={step.num}
                                 header={step.header} 

@@ -9,7 +9,7 @@ type Props = {
 
 const Step = ({ num, header, desc, img }: Props) => {
     return (
-        <div className="group min-h-40 md:min-h-120 md:w-80 px-4 pt-4 grid grid-rows-3 gap-4 border border-gray-600/50 rounded-xl cursor-default
+        <div className="group min-h-40 md:min-h-120 md:w-80 w-[80%] px-4 pt-4 grid md:grid-rows-3 gap-4 border border-gray-600/50 rounded-xl cursor-default
             hover:bg-gray-600/50 duration-300"
         >
             <div className="self-start grid row-span-1">
@@ -23,11 +23,7 @@ const Step = ({ num, header, desc, img }: Props) => {
                 <p className="text-gray-400 mt-2">{desc}</p>
             </div>            
             
-            
-            {/* <div className="w-full h-full bg-red-600 grid row-span-2"></div> */}
-            
-            <img src={img} className="w-full h-full rounded-t-xl grid row-span-2" />
-            
+            <img src={img} className="w-full h-full rounded-t-xl grid row-span-2" />            
         </div>
     )
 }
