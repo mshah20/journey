@@ -14,10 +14,6 @@ import BoardsPage from './pages/BoardsPage';
 import StatsPage from './pages/StatsPage';
 import { AppProviders } from './context/AppProviders';
 
-
-// Job Boards Tab
-// - Recommended Boards, Trending (FAANG)
-
 const routes = [{
   'path': '/',
   'element': <LandingPage />
