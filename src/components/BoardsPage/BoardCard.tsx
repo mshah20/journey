@@ -19,6 +19,12 @@ type Props = {
     isFavorite: boolean;
 }
 
+const getApiErrorMessage = (error: unknown, fallback: string) => (
+    axios.isAxiosError<{ message?: unknown }>(error) && typeof error.response?.data?.message === "string"
+        ? error.response.data.message
+        : fallback
+)
+
 const BoardCard = ({ id, boardCompany, boardUrl, isFavorite }: Props) => {
     const { idToken } = useAuth()
     const { loadBoards } = useBoards()
@@ -52,9 +58,9 @@ const BoardCard = ({ id, boardCompany, boardUrl, isFavorite }: Props) => {
             setIsOpen(false)
             
 
-        } catch (error: any) {
+        } catch (error) {
             console.error(error)
-            showNotification(setNotification, error.response.data.message)
+            showNotification(setNotification, getApiErrorMessage(error, "Unable to delete board. Please try again."))
         }
     }
 
@@ -77,9 +83,9 @@ const BoardCard = ({ id, boardCompany, boardUrl, isFavorite }: Props) => {
             await loadBoards(true)
             setIsOpen(false)            
 
-        } catch (error: any) {
+        } catch (error) {
             console.error(error)
-            showNotification(setNotification, error.response.data.message)
+            showNotification(setNotification, getApiErrorMessage(error, "Unable to update board. Please try again."))
         }
     }
 

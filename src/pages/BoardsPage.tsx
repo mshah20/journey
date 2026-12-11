@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../context/AuthContext";
 import NavBar from "../components/NavBar";
 import { PlusIcon, EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
@@ -17,6 +17,7 @@ const BoardsPage = () => {
 
     const { boards, boardsLoaded, loadBoards } = useBoards()
     const [showNewBoardModal, setShowNewBoardModal] = useState<boolean>(false)
+    const [boardsLoadError, setBoardsLoadError] = useState("")
     const [company, setCompany] = useState<string>("")
     const [url, setUrl] = useState<string>("")
     const [notification, setNotification] = useState<NotificationState>({
@@ -36,6 +37,25 @@ const BoardsPage = () => {
         setShowNewBoardModal(false)
         setCompany("")
         setUrl("")
+    }
+
+    const handleBoardsLoadError = useCallback((error: unknown) => {
+        console.error("Failed to load boards:", error)
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+            navigate('/login')
+            return
+        }
+
+        const message = axios.isAxiosError<{ message?: unknown }>(error) &&
+            typeof error.response?.data?.message === "string"
+            ? error.response.data.message
+            : "Unable to load boards. Please try again."
+        setBoardsLoadError(message)
+    }, [navigate])
+
+    const retryLoadBoards = () => {
+        setBoardsLoadError("")
+        void loadBoards(true).catch(handleBoardsLoadError)
     }
 
     const handleSaveBoard = async () => {
@@ -60,31 +80,26 @@ const BoardsPage = () => {
             handleCloseModal()
             
         } 
-        catch (error: any) {            
+        catch (error) {            
             console.error(error)
-            showNotification(setNotification, error.response.data.message)
+            const message = axios.isAxiosError<{ message?: unknown }>(error) &&
+                typeof error.response?.data?.message === "string"
+                ? error.response.data.message
+                : "Unable to create board. Please try again."
+            showNotification(setNotification, message)
         }
     }
 
     useEffect(() => {
         if (!idToken) {
             navigate('/login');
+            return
         }
 
-        const init = async () => {
-            try {
-                if (!boardsLoaded) {
-                    await loadBoards()
-                }
-            } catch (error: any) {
-                if (error.response?.status === 401) {
-                    navigate('/login')
-                }
-            }
+        if (!boardsLoaded) {
+            void loadBoards().catch(handleBoardsLoadError)
         }
-    
-        init()
-    }, [idToken, boardsLoaded])
+    }, [idToken, boardsLoaded, loadBoards, navigate, handleBoardsLoadError])
 
     return (
         <>
@@ -97,8 +112,22 @@ const BoardsPage = () => {
             }
 
             {!boardsLoaded ? (
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse">
-                    <EllipsisHorizontalIcon className="h-8" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+                    {boardsLoadError ? (
+                        <div role="alert">
+                            <p>{boardsLoadError}</p>
+                            <button
+                                className="mt-2 text-lime-300 hover:underline"
+                                onClick={retryLoadBoards}
+                            >
+                                Try again
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="animate-pulse">
+                            <EllipsisHorizontalIcon className="h-8" />
+                        </div>
+                    )}
                 </div>
             ) : (
                 <div className="mx-auto py-20 md:max-w-[60vw]">

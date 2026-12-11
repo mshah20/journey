@@ -44,3 +44,4 @@ npm run dev:all
 | `npm run build` | Type-check and create the production build in `dist`. |
 | `npm run preview` | Preview the production build locally. |
 | `npm run lint` | Run ESLint. |
+| `npm test` | Run the client component tests once. |
