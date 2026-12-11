@@ -1,12 +1,13 @@
 import { InformationCircleIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useState, useEffect } from "react";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import { inputs } from "../../data/Dashboard";
 import ModalInput from "./ModalInput";
 import axios from "axios";
 import { showNotification, type NotificationState } from "../../utils/showNotification";
+import getApiErrorMessage from "../../utils/getApiErrorMessage";
 import ErrorPopup from "../ErrorPopup";
-import { useApplications } from "../../context/ApplicationsContext";
+import { useApplications } from "../../context/useApplications";
 
 type Props = {
     isOpen: boolean;
@@ -23,7 +24,7 @@ type Props = {
     setCardIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobTitle, jobCompany, jobCompanyURL, jobDesc, jobDate, jobStatus }: Props) => {
+const JobModalContent = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobTitle, jobCompany, jobCompanyURL, jobDesc, jobDate, jobStatus }: Props) => {
     const { idToken } = useAuth();
     
     const [board, setBoard] = useState<string>(jobBoard)
@@ -90,9 +91,9 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
             await loadDashboardApps(true)
             handleCloseModal()        
 
-        } catch (error: any) {
+        } catch (error) {
             console.error(error)
-            showNotification(setNotification, error.response.data.message)
+            showNotification(setNotification, getApiErrorMessage(error, "Unable to delete application. Please try again."))
         }
     }
 
@@ -120,9 +121,9 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
             await loadDashboardApps(true)
             handleCloseModal()
 
-        } catch (error: any) {
+        } catch (error) {
             console.error(error)
-            showNotification(setNotification, error.response.data.message)
+            showNotification(setNotification, getApiErrorMessage(error, "Unable to update application. Please try again."))
         }
     }
 
@@ -137,27 +138,7 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
         window.addEventListener("keydown", handleEscKey)
 
         return () => window.removeEventListener("keydown", handleEscKey)
-    }, [])
-
-    useEffect(() => {
-        setBoard(jobBoard)
-        setUrl(jobUrl)
-        setTitle(jobTitle)
-        setCompany(jobCompany)
-        setCompanyURL(jobCompanyURL)
-        setDescription(jobDesc)
-        setDate(jobDate)
-        setStatus(jobStatus)
-    }, [
-        jobBoard,
-        jobUrl,
-        jobTitle,
-        jobCompany,
-        jobCompanyURL,
-        jobDesc,
-        jobDate,
-        jobStatus,
-    ])
+    }, [setIsOpen, setCardIsOpen])
 
     if (!isOpen) return null
 
@@ -311,5 +292,22 @@ const JobModal = ({ isOpen, setIsOpen, setCardIsOpen, id, jobBoard, jobUrl, jobT
         </div>
     )
 }
+
+const JobModal = (props: Props) => (
+    <JobModalContent
+        key={JSON.stringify([
+            props.id,
+            props.jobBoard,
+            props.jobUrl,
+            props.jobTitle,
+            props.jobCompany,
+            props.jobCompanyURL,
+            props.jobDesc,
+            props.jobDate,
+            props.jobStatus,
+        ])}
+        {...props}
+    />
+)
 
 export default JobModal;

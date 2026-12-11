@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import JobModal from './JobModal';
+import type { ApplicationStatus } from "../../types/DashboardPage";
 
 type Props = {
     id: string;
@@ -10,14 +11,14 @@ type Props = {
     companyURL: string;
     desc: string;
     date: string;
-    status: string;
+    status: ApplicationStatus;
     setCardIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const JobCard = (props: Props) => {
     const [jobModalIsOpen, setJobModalIsOpen] = useState<boolean>(false)
 
-    const statusColors: any = {
+    const statusColors: Record<ApplicationStatus, string> = {
         "applied": "bg-amber-300",
         "rejected": "bg-gray-400",
         "offered": "bg-blue-400",

@@ -1,11 +1,12 @@
 import { useNavigate } from "react-router";
-import { useAuth } from "../context/AuthContext"; 
-import { useState, useEffect } from "react";
+import { useAuth } from "../context/useAuth";
+import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import loginBackground from "../media/login-bg.png";
 import ErrorPopup from "../components/ErrorPopup";
 import { showNotification } from "../utils/showNotification";
 import type { NotificationState } from "../utils/showNotification";
+import getApiErrorMessage from "../utils/getApiErrorMessage";
 
 const LoginPage = () => {
     const { login } = useAuth();
@@ -17,7 +18,7 @@ const LoginPage = () => {
         show: false
     })
     
-    const handleLogin = async (email: string, password: string) => {
+    const handleLogin = useCallback(async (email: string, password: string) => {
         try {
             const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/login`, {
                 email,
@@ -28,11 +29,11 @@ const LoginPage = () => {
       
             login(idToken)
             navigate("/dashboard");
-        } catch (error: any) {
+        } catch (error) {
             console.error(error)
-            showNotification(setNotification, error.response.data.message)
+            showNotification(setNotification, getApiErrorMessage(error, "Unable to log in. Please try again."))
         }
-    }
+    }, [login, navigate])
 
     useEffect(() => {
         const handleEnterKey = (event: KeyboardEvent) => {
@@ -44,7 +45,7 @@ const LoginPage = () => {
         window.addEventListener("keydown", handleEnterKey)
 
         return () => window.removeEventListener("keydown", handleEnterKey)
-    }, [email, password])
+    }, [email, password, handleLogin])
     
     return (
         <>

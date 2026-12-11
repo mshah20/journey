@@ -3,8 +3,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axios from "axios";
 import BoardCard from "../../../components/BoardsPage/BoardCard";
-import { AuthProvider } from "../../../context/AuthContext";
-import { BoardsProvider } from "../../../context/BoardsContext";
+import { AuthProvider } from "../../../context/AuthProvider";
+import { BoardsProvider } from "../../../context/BoardsProvider";
 
 vi.mock("axios", () => ({
     default: {

@@ -40,11 +40,11 @@ vi.mock("react-router", () => ({
     useNavigate: () => pageMocks.navigate,
 }));
 
-vi.mock("../../context/AuthContext", () => ({
+vi.mock("../../context/useAuth", () => ({
     useAuth: () => ({ idToken: pageMocks.idToken }),
 }));
 
-vi.mock("../../context/BoardsContext", () => ({
+vi.mock("../../context/useBoards", () => ({
     useBoards: () => ({
         boards: pageMocks.boards,
         boardsLoaded: pageMocks.boardsLoaded,

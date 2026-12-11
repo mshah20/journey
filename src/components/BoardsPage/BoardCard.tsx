@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ChevronDownIcon,
     ChevronUpIcon,
     StarIcon as StarOutlineIcon
@@ -8,9 +8,10 @@ import { inputs } from "../../data/BoardsPage";
 import ModalInput from '../Dashboard/ModalInput';
 import axios from "axios";
 import { showNotification, type NotificationState } from '../../utils/showNotification';
+import getApiErrorMessage from '../../utils/getApiErrorMessage';
 import ErrorPopup from '../ErrorPopup';
-import { useAuth } from '../../context/AuthContext';
-import { useBoards } from '../../context/BoardsContext';
+import { useAuth } from '../../context/useAuth';
+import { useBoards } from '../../context/useBoards';
 
 type Props = {
     id: string;
@@ -19,13 +20,7 @@ type Props = {
     isFavorite: boolean;
 }
 
-const getApiErrorMessage = (error: unknown, fallback: string) => (
-    axios.isAxiosError<{ message?: unknown }>(error) && typeof error.response?.data?.message === "string"
-        ? error.response.data.message
-        : fallback
-)
-
-const BoardCard = ({ id, boardCompany, boardUrl, isFavorite }: Props) => {
+const BoardCardContent = ({ id, boardCompany, boardUrl, isFavorite }: Props) => {
     const { idToken } = useAuth()
     const { loadBoards } = useBoards()
 
@@ -88,15 +83,6 @@ const BoardCard = ({ id, boardCompany, boardUrl, isFavorite }: Props) => {
             showNotification(setNotification, getApiErrorMessage(error, "Unable to update board. Please try again."))
         }
     }
-
-    useEffect(() => {
-        setCompany(boardCompany)
-        setUrl(boardUrl)
-    }, [
-        boardCompany,
-        boardUrl,
-        isFavorite,        
-    ])
 
     return (
         <div>
@@ -177,4 +163,11 @@ const BoardCard = ({ id, boardCompany, boardUrl, isFavorite }: Props) => {
     )
 }
  
+const BoardCard = (props: Props) => (
+    <BoardCardContent
+        key={JSON.stringify([props.id, props.boardCompany, props.boardUrl, props.isFavorite])}
+        {...props}
+    />
+)
+
 export default BoardCard;

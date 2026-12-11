@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import NavBar from "../components/NavBar";
 import { PieChart, Pie, 
     Cell,
@@ -8,7 +8,7 @@ import { PieChart, Pie,
     type PieLabelRenderProps,
 } from "recharts";
 import CustomPie from "../components/StatsPage/CustomPie";
-import { useApplications } from "../context/ApplicationsContext";
+import { useApplications } from "../context/useApplications";
 import { EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
 import axios from "axios";
 

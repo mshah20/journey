@@ -1,13 +1,14 @@
 import { XMarkIcon, InformationCircleIcon } from "@heroicons/react/24/outline";
 import { useState, useEffect } from "react";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import { inputs } from "../../data/Dashboard";
 import ModalInput from "./ModalInput";
 import axios from "axios";
 import DOMPurify from "dompurify";
 import ErrorPopup from "../ErrorPopup";
 import { showNotification, type NotificationState } from "../../utils/showNotification";
-import { useApplications } from "../../context/ApplicationsContext";
+import getApiErrorMessage from "../../utils/getApiErrorMessage";
+import { useApplications } from "../../context/useApplications";
 
 type ImportState = "idle" | "loading" | "success" | "failed";
 
@@ -74,12 +75,11 @@ const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
 
     const fetchJobDetails = async (link: string) => {
         try {
-            const { data } = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/import?url=${link}`)
-            console.log("FE DATA =", data)
+            const { data } = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/import?url=${link}`)            
             return data
-        } catch (error: any) {
+        } catch (error) {
             console.error(error);
-            setImportErrorMsg(error.response.data.message)
+            setImportErrorMsg(getApiErrorMessage(error, "Unable to import job details. Please try again."))
         }    
     }
 
@@ -134,9 +134,9 @@ const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
             await loadDashboardApps(true)
             handleCloseModal()
 
-        } catch (error: any) {
+        } catch (error) {
             console.error(error)
-            showNotification(setNotification, error.response.data.message)
+            showNotification(setNotification, getApiErrorMessage(error, "Unable to save application. Please try again."))
         }
     }
 
@@ -150,7 +150,7 @@ const NewJobModal = ({ isOpen, setIsOpen }: Props) => {
         window.addEventListener("keydown", handleEscKey)
 
         return () => window.removeEventListener("keydown", handleEscKey)
-    }, [])
+    }, [setIsOpen])
 
     if (!isOpen) return null
 

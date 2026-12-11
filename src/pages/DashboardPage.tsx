@@ -4,7 +4,7 @@ import NewJobModal from "../components/Dashboard/NewJobModal";
 import { useState, useEffect, useRef, useCallback } from 'react'
 import JobCard from "../components/Dashboard/JobCard";
 import { useNavigate } from "react-router";
-import { useApplications } from "../context/ApplicationsContext";
+import { useApplications } from "../context/useApplications";
 import axios from "axios";
 
 const DashboardPage = () => {

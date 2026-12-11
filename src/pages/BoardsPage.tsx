@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import NavBar from "../components/NavBar";
 import { PlusIcon, EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
 import BoardCard from "../components/BoardsPage/BoardCard";
@@ -7,8 +7,9 @@ import { inputs } from "../data/BoardsPage";
 import ModalInput from "../components/Dashboard/ModalInput";
 import axios from "axios";
 import { useNavigate } from "react-router";
-import { useBoards } from "../context/BoardsContext";
+import { useBoards } from "../context/useBoards";
 import { showNotification, type NotificationState } from "../utils/showNotification";
+import getApiErrorMessage from "../utils/getApiErrorMessage";
 import ErrorPopup from "../components/ErrorPopup";
 
 const BoardsPage = () => {
@@ -46,11 +47,7 @@ const BoardsPage = () => {
             return
         }
 
-        const message = axios.isAxiosError<{ message?: unknown }>(error) &&
-            typeof error.response?.data?.message === "string"
-            ? error.response.data.message
-            : "Unable to load boards. Please try again."
-        setBoardsLoadError(message)
+        setBoardsLoadError(getApiErrorMessage(error, "Unable to load boards. Please try again."))
     }, [navigate])
 
     const retryLoadBoards = () => {
@@ -82,11 +79,7 @@ const BoardsPage = () => {
         } 
         catch (error) {            
             console.error(error)
-            const message = axios.isAxiosError<{ message?: unknown }>(error) &&
-                typeof error.response?.data?.message === "string"
-                ? error.response.data.message
-                : "Unable to create board. Please try again."
-            showNotification(setNotification, message)
+            showNotification(setNotification, getApiErrorMessage(error, "Unable to create board. Please try again."))
         }
     }
 

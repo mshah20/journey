@@ -1,6 +1,7 @@
-import { ApplicationsProvider } from "./ApplicationsContext";
-import { BoardsProvider } from "./BoardsContext";
-import { AuthProvider, useAuth } from "./AuthContext";
+import { ApplicationsProvider } from "./ApplicationsProvider";
+import { BoardsProvider } from "./BoardsProvider";
+import { AuthProvider } from "./AuthProvider";
+import { useAuth } from "./useAuth";
 
 const UserDataProviders = ({ children }: { children: React.ReactNode }) => {
   const { idToken } = useAuth();

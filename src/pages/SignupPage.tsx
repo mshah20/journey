@@ -5,6 +5,7 @@ import loginBackground from "../media/login-bg.png";
 import ErrorPopup from "../components/ErrorPopup";
 import { showNotification } from "../utils/showNotification";
 import type { NotificationState } from "../utils/showNotification";
+import getApiErrorMessage from "../utils/getApiErrorMessage";
 
 const SignupPage = () => {
     const navigate = useNavigate();
@@ -23,9 +24,9 @@ const SignupPage = () => {
             })
 
             navigate('/login')
-        } catch (error: any) {
+        } catch (error) {
             console.error(error)
-            showNotification(setNotification, error.response.data.message)
+            showNotification(setNotification, getApiErrorMessage(error, "Unable to sign up. Please try again."))
         }
     }
     
