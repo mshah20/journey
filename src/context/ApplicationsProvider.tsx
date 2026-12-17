@@ -147,7 +147,12 @@ export const ApplicationsProvider = ({ children }: ApplicationsProviderProps) =>
                 const loadedIds = new Set(current.map((application) => application.id));
                 return [
                     ...current,
-                    ...data.jobs.filter((application) => !loadedIds.has(application.id))
+                    ...data.jobs.filter((application) => {
+                        if (loadedIds.has(application.id)) { return false; }
+
+                        loadedIds.add(application.id);
+                        return true;
+                    })
                 ];
             });
             setHasMoreDashboardApplications(data.hasMore);
